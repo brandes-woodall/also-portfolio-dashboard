@@ -12,7 +12,7 @@ const parsePct = (s: string) => {
 // ── Sheet IDs ────────────────────────────────────────────────────────────────
 // Source of truth for company identity (do NOT edit this sheet)
 const PORTFOLIO_COMPANIES_SHEET_ID = '1YYUnPtsWURRN2G5Y5XezQSliUlY5WTsAGM6Qx_rNMZw';
-const TRACK_RECORD_SHEET_ID = '1CzUwhToTXvBx-ott14vSY4_ebRPD48DPuVTSIUgNRdw';
+const TRACK_RECORD_SHEET_ID = '13ycllJnBbjfrnY8s1Hh8sDNqolkK9xnaTfH5PxbvTd8';
 const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_API_KEY!;
 
 // All company tabs in the Fundraising Strategy Guide sheet
@@ -351,7 +351,7 @@ export async function GET() {
         fetchSheet(TRACK_RECORD_SHEET_ID, "'AC 2'!A1:AJ50",       true),
         fetchSheet(TRACK_RECORD_SHEET_ID, "'AC 3'!A1:AJ75",       true),
         fetchSheet(TRACK_RECORD_SHEET_ID, "'C 0'!A1:AQ30",        true),
-        fetchSheet(TRACK_RECORD_SHEET_ID, "'ACES \"0\"'!A1:AQ50", true),
+        fetchSheet(TRACK_RECORD_SHEET_ID, "'ACES 0'!A1:AQ50",     true),
         fetchSheet(TRACK_RECORD_SHEET_ID, "'ACES 1'!A1:AQ50",     true),
         // Expanded to P (16 cols) to capture col J (Invested) and col N (RV)
         fetchSheet(TRACK_RECORD_SHEET_ID, "'Track Record'!A1:P200", true),
