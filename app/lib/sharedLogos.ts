@@ -80,15 +80,28 @@ async function buildSlugMap(folderId: string): Promise<Map<string, string>> {
   return map;
 }
 
+// In-flight promises — deduplicate concurrent folder listing requests so a burst
+// of simultaneous logo requests (e.g. page load) only triggers ONE Drive API call.
+const folderFetch: Record<string, Promise<Map<string, string>>> = {};
+
 async function getSlugMap(kind: 'investors' | 'companies'): Promise<Map<string, string>> {
   const folderId = FOLDER_IDS[kind];
   const cached = folderCache[folderId];
   if (cached && cached.expiresAt > Date.now()) return cached.map;
 
-  const map = await buildSlugMap(folderId);
+  // If a listing is already in flight, reuse it instead of making another
+  if (!folderFetch[folderId]) {
+    folderFetch[folderId] = buildSlugMap(folderId).then(map => {
+      folderCache[folderId] = { map, expiresAt: Date.now() + FOLDER_TTL_MS };
+      delete folderFetch[folderId];
+      return map;
+    }).catch(() => {
+      delete folderFetch[folderId];
+      return new Map<string, string>();
+    });
+  }
 
-  folderCache[folderId] = { map, expiresAt: Date.now() + FOLDER_TTL_MS };
-  return map;
+  return folderFetch[folderId];
 }
 
 // ── Image byte cache ──────────────────────────────────────────────────────────
