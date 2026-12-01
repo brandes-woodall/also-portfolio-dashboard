@@ -580,7 +580,8 @@ export async function GET() {
         const aces1    = aggregateTranches(aces1Company);
 
         // Overlay lead investors from company-tab INVESTORS sections
-        const compLeads = companyLeads[colloquialName] || {};
+        // Try exact name first, then name with spaces stripped (handles "Conductor AI" → "ConductorAI" tab mismatch)
+        const compLeads = companyLeads[colloquialName] || companyLeads[colloquialName.replace(/\s/g, '')] || {};
         ac1.tranches      = applyLeadsTranches(ac1.tranches,      compLeads);
         ac2.tranches      = applyLeadsTranches(ac2.tranches,      compLeads);
         ac3.tranches      = applyLeadsTranches(ac3.tranches,      compLeads);
