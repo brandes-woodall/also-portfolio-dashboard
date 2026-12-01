@@ -18,7 +18,7 @@ const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_API_KEY!;
 // All company tabs in the Fundraising Strategy Guide sheet
 // (used for batch-fetching lead investor data)
 const COMPANY_TAB_NAMES = [
-  'Vital Lyfe','Vast','Varda','Trellis','Tomos Devices','Tandem',
+  'Vital Lyfe','Vast','Varda','Trellis','Tandem',
   'Spec','Strata','Sentient Machines','Sea12','River','Remento',
   'Radiant','Polyphron','Observed Matter','Northwood','Nexa','Neion',
   'Nebex','NanduX','Mobius','Mesh Optical','Mantari','Maka Media',
@@ -27,9 +27,30 @@ const COMPANY_TAB_NAMES = [
   'GrayPass','General Intelligence Labs','Galadyne','Fyn','Freckle',
   'Fluidstack','Float Health','Eridale','Enoda','Drift Robotics',
   'Crew','Cosmic Robotics','ConductorAI','Ceres','Cala','Blitz',
-  'Biosphere','Bels','Atolla Skin Health','Atlas','Aran','Aptamino',
+  'Biosphere','Bels','Before Health','Atolla Skin Health','Atlas','Aran','Aptamino',
   'AnySignal','Andrenam','a37','4D Surgical',
 ];
+
+// Read the Investor List tab to build: { [companyName]: firm[] }
+// Column layout (0-indexed from col A): C=firm(2), H=AC co-investments(7)
+async function fetchInvestorList(): Promise<Record<string, string[]>> {
+  try {
+    const rows = await fetchSheet(PORTFOLIO_COMPANIES_SHEET_ID, "'Investor List'!A1:H2000");
+    const result: Record<string, string[]> = {};
+    for (let i = 3; i < rows.length; i++) { // rows 1-3 are blank/title/header
+      const firm = (rows[i][2] || '').trim();           // col C
+      const coInvest = (rows[i][7] || '').trim();       // col H
+      if (!firm || !coInvest) continue;
+      for (const entry of coInvest.split(',')) {
+        const co = entry.trim();
+        if (!co) continue;
+        (result[co] ??= []);
+        if (!result[co].includes(firm)) result[co].push(firm);
+      }
+    }
+    return result;
+  } catch { return {}; }
+}
 
 // Batch-fetch the INVESTORS section from every company tab.
 // Returns: { [companyName]: { [roundName]: leadFirmNames[] } }
@@ -345,7 +366,7 @@ export async function GET() {
     }
 
     // ── 2. Fetch Track Record tabs + AUM summary + company lead investors ─
-    const [f1Rows, f2Rows, f3Rows, ciRows, aces0Rows, aces1Rows, trSummaryRows, companyLeads] =
+    const [f1Rows, f2Rows, f3Rows, ciRows, aces0Rows, aces1Rows, trSummaryRows, companyLeads, investorList] =
       await Promise.all([
         fetchSheet(TRACK_RECORD_SHEET_ID, "'AC \"1\"'!A1:AR60",   true),
         fetchSheet(TRACK_RECORD_SHEET_ID, "'AC 2'!A1:AJ50",       true),
@@ -356,6 +377,7 @@ export async function GET() {
         // Expanded to P (16 cols) to capture col J (Invested) and col N (RV)
         fetchSheet(TRACK_RECORD_SHEET_ID, "'Track Record'!A1:P200", true),
         fetchCompanyLeads(),
+        fetchInvestorList(),
       ]);
 
     // ── 2b. Parse committed capital from Track Record summary tab ─────────
@@ -518,6 +540,20 @@ export async function GET() {
         catalyst.tranches = applyLeadsTranches(catalyst.tranches, compLeads);
         aces0.tranches    = applyLeadsTranches(aces0.tranches,    compLeads);
         aces1.tranches    = applyLeadsTranches(aces1.tranches,    compLeads);
+
+        // Overlay co-investors from the Investor List tab
+        const coFirms = investorList[colloquialName] || [];
+        const coInvestorsStr = coFirms.join(', ');
+        if (coInvestorsStr) {
+          const applyCoInvestors = (ts: typeof ac1.tranches) =>
+            ts.map(t => ({ ...t, notableCoInvestors: t.notableCoInvestors || coInvestorsStr }));
+          ac1.tranches      = applyCoInvestors(ac1.tranches);
+          ac2.tranches      = applyCoInvestors(ac2.tranches);
+          ac3.tranches      = applyCoInvestors(ac3.tranches);
+          catalyst.tranches = applyCoInvestors(catalyst.tranches);
+          aces0.tranches    = applyCoInvestors(aces0.tranches);
+          aces1.tranches    = applyCoInvestors(aces1.tranches);
+        }
 
         const sharesOutstanding = Math.max(
           ac1.sharesOutstanding, ac2.sharesOutstanding, ac3.sharesOutstanding,
