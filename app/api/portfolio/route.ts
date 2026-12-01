@@ -358,30 +358,19 @@ function aggregateTranches(tranches: Tranche[]): FundSummary {
 // Type alias for a tranche detail record (mirrors the inline type in FundSummary)
 type TrancheDetail = FundSummary['tranches'][number];
 
-// Apply lead investor data (from company tabs) to already-aggregated tranche details.
-// Matches by stage first; falls back to a case-insensitive instrument substring match.
+// Apply lead investor data (from company tabs) to tranche details.
+// Flattens all leads across all rounds — no round-matching needed.
 // Only fills in leadInvestor if it isn't already populated from the Track Record tab.
 function applyLeadsTranches(
   tranches: TrancheDetail[],
   compLeads: Record<string, string[]>
 ): TrancheDetail[] {
-  if (!Object.keys(compLeads).length) return tranches;
+  const allLeads = Array.from(new Set(Object.values(compLeads).flat()));
+  if (!allLeads.length) return tranches;
+  const leadsStr = allLeads.join(', ');
   return tranches.map(t => {
     const existing = (t.leadInvestor || '').trim();
-    // Normalize stage: strip qualifiers like "(Inception)", "(+)", "+" so that
-    // "Seed (Inception)" and "Seed+" both match the FSG round name "Seed".
-    const normalizedStage = t.stage.replace(/\s*\(.*?\)/, '').replace(/\+$/, '').trim();
-    // Build candidate lead list by stage (exact, then normalized), then by instrument substring
-    const lead =
-      compLeads[t.stage] ||
-      compLeads[normalizedStage] ||
-      Object.entries(compLeads).find(([k]) =>
-        t.instrument.toLowerCase().includes(k.toLowerCase())
-      )?.[1] ||
-      null;
-    if (lead && lead.length > 0 && !existing) {
-      return { ...t, leadInvestor: lead.join(', ') };
-    }
+    if (!existing) return { ...t, leadInvestor: leadsStr };
     return t;
   });
 }

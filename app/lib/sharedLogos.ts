@@ -16,7 +16,7 @@ const m = manifest as Manifest;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const imageCache = new Map<string, { buf: Buffer; mime: string; expiresAt: number }>();
 
-const API_KEY = process.env.GOOGLE_SHEETS_API_KEY ?? '';
+const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_API_KEY ?? '';
 
 export async function sharedLogo(
   kind: 'investors' | 'companies',
