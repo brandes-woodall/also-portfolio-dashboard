@@ -12,7 +12,7 @@ export async function GET(
   const shared = await sharedLogo('investors', safe);
   if (shared) {
     return new NextResponse(new Uint8Array(shared.buf), {
-      headers: { 'Content-Type': shared.mime, 'Cache-Control': 'public, max-age=300, stale-while-revalidate=3600' },
+      headers: { 'Content-Type': shared.mime, 'Cache-Control': 'private, max-age=300' },
     });
   }
 

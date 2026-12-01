@@ -1,4 +1,4 @@
-// Drive logo library — maps slug → Drive file ID, served via lh3.googleusercontent.com
+// Drive logo library — maps slug → Drive file ID, served via Google Drive API
 // Source folders:
 //   Investors: https://drive.google.com/drive/folders/1QseEiCC11A5XnRNInl6nDFCUoPpONpK-
 //   Companies: https://drive.google.com/drive/folders/1tbsbP6OjKT_8qm-cAcqHdrMcPVaNfckY
@@ -12,8 +12,11 @@ import manifest from './driveManifest.json';
 type Manifest = { investors: Record<string, string>; companies: Record<string, string> };
 const m = manifest as Manifest;
 
-// In-memory cache: fileId → { buf, mime }
-const imageCache = new Map<string, { buf: Buffer; mime: string }>();
+// In-memory cache with 10-minute TTL so updated Drive files refresh automatically
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const imageCache = new Map<string, { buf: Buffer; mime: string; expiresAt: number }>();
+
+const API_KEY = process.env.GOOGLE_SHEETS_API_KEY ?? '';
 
 export async function sharedLogo(
   kind: 'investors' | 'companies',
@@ -24,20 +27,31 @@ export async function sharedLogo(
   if (!fileId) return null;
 
   const cached = imageCache.get(fileId);
-  if (cached) return cached;
+  if (cached && cached.expiresAt > Date.now()) return cached;
 
   try {
-    // lh3 serves publicly-shared Drive images without auth
-    const res = await fetch(`https://lh3.googleusercontent.com/d/${fileId}`, {
-      headers: { 'User-Agent': 'Mozilla/5.0' },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ...(typeof (globalThis as any).Request !== 'undefined' ? {} : { cache: 'no-store' }),
-    });
-    if (!res.ok) return null;
+    // Use Drive API download endpoint — always returns current file content,
+    // unlike lh3.googleusercontent.com which has its own CDN cache.
+    const driveUrl = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${API_KEY}`;
+    const res = await fetch(driveUrl, { cache: 'no-store' });
+
+    if (!res.ok) {
+      // Fallback: lh3 for publicly-shared files (no API key needed)
+      const lh3Res = await fetch(`https://lh3.googleusercontent.com/d/${fileId}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+        cache: 'no-store',
+      });
+      if (!lh3Res.ok) return null;
+      const buf = Buffer.from(await lh3Res.arrayBuffer());
+      const mime = lh3Res.headers.get('content-type') || 'image/png';
+      const result = { buf, mime, expiresAt: Date.now() + CACHE_TTL_MS };
+      imageCache.set(fileId, result);
+      return result;
+    }
 
     const buf = Buffer.from(await res.arrayBuffer());
     const mime = res.headers.get('content-type') || 'image/png';
-    const result = { buf, mime };
+    const result = { buf, mime, expiresAt: Date.now() + CACHE_TTL_MS };
     imageCache.set(fileId, result);
     return result;
   } catch {
