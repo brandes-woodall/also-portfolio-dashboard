@@ -91,6 +91,39 @@ async function fetchCompanyLeads(): Promise<Record<string, Record<string, string
   } catch { return {}; }
 }
 
+// ── Fetch true-fund IRR totals ────────────────────────────────────────────────
+// For LP funds (AC 2, AC 3, ACES 1) each tab has an IRR section below the
+// investment schedule. The section header row contains "Capital Call" and
+// "Residual Value"; the "Totals" row in that section has:
+//   col D (Capital Call)  = total capital called from LPs
+//   col G (Residual Value) = portfolio residual value + investable cash + holdbacks
+// We locate both rows dynamically so row numbers never need to be hard-coded.
+async function fetchTrueFundIRR(tabName: string): Promise<{ residualValue: number; calledCapital: number }> {
+  const rows = await fetchSheet(TRACK_RECORD_SHEET_ID, `'${tabName}'!A1:H120`);
+  let inIRR = false;
+  let calledCol = -1;
+  let rvCol = -1;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (row.some(c => (c || '').includes('Internal Rate of Return'))) { inIRR = true; continue; }
+    if (!inIRR) continue;
+    // Sub-header row of the IRR table
+    if (calledCol < 0 && row.some(c => c === 'Capital Call')) {
+      calledCol = row.findIndex(c => c === 'Capital Call');
+      rvCol     = row.findIndex(c => c === 'Residual Value');
+      continue;
+    }
+    // Totals row (col C = "Totals")
+    if (calledCol >= 0 && (row[2] || '').trim() === 'Totals') {
+      return {
+        calledCapital: parseNum(row[calledCol] || ''),
+        residualValue: parseNum(row[rvCol]     || ''),
+      };
+    }
+  }
+  return { residualValue: 0, calledCapital: 0 };
+}
+
 // ── Fetch helper ─────────────────────────────────────────────────────────────
 async function fetchSheet(sheetId: string, range: string, unformatted = false) {
   // UNFORMATTED_VALUE preserves full precision on dollar amounts (no rounding
@@ -366,7 +399,8 @@ export async function GET() {
     }
 
     // ── 2. Fetch Track Record tabs + AUM summary + company lead investors ─
-    const [f1Rows, f2Rows, f3Rows, ciRows, aces0Rows, aces1Rows, trSummaryRows, companyLeads, investorList] =
+    const [f1Rows, f2Rows, f3Rows, ciRows, aces0Rows, aces1Rows, trSummaryRows, companyLeads, investorList,
+           ac2IRR, ac3IRR, aces1IRR] =
       await Promise.all([
         fetchSheet(TRACK_RECORD_SHEET_ID, "'AC \"1\"'!A1:AR60",   true),
         fetchSheet(TRACK_RECORD_SHEET_ID, "'AC 2'!A1:AJ50",       true),
@@ -378,6 +412,10 @@ export async function GET() {
         fetchSheet(TRACK_RECORD_SHEET_ID, "'Track Record'!A1:P200", true),
         fetchCompanyLeads(),
         fetchInvestorList(),
+        // IRR sections for the three true LP funds
+        fetchTrueFundIRR('AC 2'),
+        fetchTrueFundIRR('AC 3'),
+        fetchTrueFundIRR('ACES 1'),
       ]);
 
     // ── 2b. Parse committed capital from Track Record summary tab ─────────
@@ -429,9 +467,15 @@ export async function GET() {
     const aces1Tranches = parseTranches(aces1Rows, 4, 5);
 
     // ── 2d. Build fund-level AUM breakdown ───────────────────────────────
-    // Invested and Remaining Value are summed directly from the parsed tranches
-    // (same data source as Track Record col J / col N; avoids column-index guessing
-    //  on the summary tab whose layout we don't fully control).
+    // AUM formula:
+    //   True LP funds (AC 2, AC 3, ACES 1):
+    //     Residual Value  = IRR section Totals row col G  (portfolio RV + investable cash + holdbacks)
+    //     Uncalled Capital = max(0, committed - called)   called = IRR section Totals row col D
+    //     Fund AUM = Residual Value + Uncalled Capital
+    //   SPV "funds" (AC "1", Catalyst 0, ACES 0):
+    //     Residual Value  = sum of tranche residual values (no investable cash in SPVs)
+    //     Uncalled Capital = 0  (SPVs are fully called at formation)
+    //     Fund AUM = Residual Value
     const fundInvested: Record<string, number> = {
       ac1:      f1Tranches.reduce((s, t) => s + t.investmentAmount, 0),
       ac2:      f2Tranches.reduce((s, t) => s + t.investmentAmount, 0),
@@ -440,13 +484,20 @@ export async function GET() {
       aces0:    aces0Tranches.reduce((s, t) => s + t.investmentAmount, 0),
       aces1:    aces1Tranches.reduce((s, t) => s + t.investmentAmount, 0),
     };
+    // Residual value: IRR totals for true funds, tranche sums for SPVs
     const fundRV: Record<string, number> = {
       ac1:      f1Tranches.reduce((s, t) => s + t.residualValue, 0),
-      ac2:      f2Tranches.reduce((s, t) => s + t.residualValue, 0),
-      ac3:      f3Tranches.reduce((s, t) => s + t.residualValue, 0),
+      ac2:      ac2IRR.residualValue,
+      ac3:      ac3IRR.residualValue,
       catalyst: ciTranches.reduce((s, t) => s + t.residualValue, 0),
       aces0:    aces0Tranches.reduce((s, t) => s + t.residualValue, 0),
-      aces1:    aces1Tranches.reduce((s, t) => s + t.residualValue, 0),
+      aces1:    aces1IRR.residualValue,
+    };
+    // Called capital: from IRR totals for true funds; irrelevant for SPVs
+    const fundCalled: Record<string, number> = {
+      ac2: ac2IRR.calledCapital,
+      ac3: ac3IRR.calledCapital,
+      aces1: aces1IRR.calledCapital,
     };
     const fundRealized: Record<string, number> = {
       ac1:      f1Tranches.reduce((s, t) => s + t.realizedValue, 0),
@@ -460,23 +511,23 @@ export async function GET() {
       ac1: 'AC 1', ac2: 'AC 2', ac3: 'AC 3',
       catalyst: 'Catalyst 0', aces0: 'ACES 0', aces1: 'ACES 1',
     };
+    // True LP funds — uncalled = committed − called
+    const TRUE_FUNDS = new Set(['ac2', 'ac3', 'aces1']);
 
     interface FundAUMRow {
-      label: string; committed: number; invested: number; uninvested: number;
-      realized: number; remainingValue: number; totalValue: number; fundAUM: number;
+      label: string; committed: number; called: number; uncalled: number;
+      residualValue: number; fundAUM: number;
     }
     const fundAUMBreakdown: FundAUMRow[] = (
       ['ac3','ac2','ac1','catalyst','aces0','aces1'] as const
     )
       .filter(k => (fundInvested[k] || 0) > 0 || (committedMap[k] || 0) > 0)
       .map(k => {
-        const committed  = committedMap[k] || 0;
-        const invested   = fundInvested[k] || 0;
-        const realized   = fundRealized[k] || 0;
-        const rv         = fundRV[k] || 0;
-        const uninvested = Math.max(0, committed - invested);
-        const totalValue = realized + rv;
-        return { label: FUND_DISPLAY[k], committed, invested, uninvested, realized, remainingValue: rv, totalValue, fundAUM: rv + uninvested };
+        const committed = committedMap[k] || 0;
+        const called    = TRUE_FUNDS.has(k) ? (fundCalled[k] || 0) : 0;
+        const uncalled  = TRUE_FUNDS.has(k) ? Math.max(0, committed - called) : 0;
+        const rv        = fundRV[k] || 0;
+        return { label: FUND_DISPLAY[k], committed, called, uncalled, residualValue: rv, fundAUM: rv + uncalled };
       });
 
     const ac1FundSize   = committedMap['ac1']   || 0;

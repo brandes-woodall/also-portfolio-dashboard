@@ -23,7 +23,8 @@ function LeadLogoSmall({ firmName }: { firmName: string }) {
         <img
           src={`/api/investor-logos/${slug}`}
           alt={firmName}
-          className="h-5 object-contain max-w-[70px]"
+          className="object-contain"
+          style={{ maxHeight: '14px', maxWidth: '56px', width: 'auto', height: 'auto' }}
           onError={() => setImgFailed(true)}
         />
       )}
@@ -48,11 +49,9 @@ export default function Home() {
   type FundAUMRow = {
     label: string;
     committed: number;
-    invested: number;
-    uninvested: number;
-    realized: number;
-    remainingValue: number;
-    totalValue: number;
+    called: number;
+    uncalled: number;
+    residualValue: number;
     fundAUM: number;
   };
 
@@ -86,10 +85,9 @@ export default function Home() {
   // ── Firm AUM — sourced from Track Record summary tab via API ─────────────
   // fundAUMBreakdown is pre-computed server-side:
   //   committed = Committed/Paid-In Capital from Track Record
-  //   invested  = Total Invested Capital (col J)
-  //   uninvested = max(0, committed − invested)
-  //   remainingValue = Remaining Value of Invested (col N)
-  //   fundAUM = remainingValue + uninvested
+  //   residualValue = portfolio RV + investable cash (true funds via IRR totals; SPVs via tranche sum)
+  //   uncalled = max(0, committed − called) for true funds; 0 for SPV funds
+  //   fundAUM = residualValue + uncalled
   const firmAUM = fundAUMBreakdown.reduce((s, f) => s + f.fundAUM, 0);
 
   // ── Filter ────────────────────────────────────────────────────────────────
@@ -255,7 +253,7 @@ export default function Home() {
           {/* Hover breakdown — 7-column AUM table */}
           <div
             className="
-              absolute top-full right-0 mt-2 z-50 w-[62rem]
+              absolute top-full right-0 mt-2 z-50 w-[38rem]
               bg-white border border-gray-200 rounded-xl shadow-lg p-4
               opacity-0 invisible pointer-events-none
               group-hover:opacity-100 group-hover:visible
@@ -269,12 +267,8 @@ export default function Home() {
               <thead>
                 <tr className="text-xs text-gray-400 uppercase tracking-wide">
                   <th className="text-left font-normal pb-2">Fund</th>
-                  <th className="text-right font-normal pb-2">Committed / Paid-In</th>
-                  <th className="text-right font-normal pb-2">Invested</th>
-                  <th className="text-right font-normal pb-2">Uninvested</th>
-                  <th className="text-right font-normal pb-2">Realized</th>
-                  <th className="text-right font-normal pb-2">Remaining</th>
-                  <th className="text-right font-normal pb-2">Total Value</th>
+                  <th className="text-right font-normal pb-2">Residual Value</th>
+                  <th className="text-right font-normal pb-2">Uncalled Capital</th>
                   <th className="text-right font-normal pb-2">Fund AUM</th>
                 </tr>
               </thead>
@@ -282,34 +276,18 @@ export default function Home() {
                 {fundAUMBreakdown.map((row) => (
                   <tr key={row.label} className="text-gray-900">
                     <td className="py-1 pr-3">{row.label}</td>
-                    <td className="text-right py-1 text-gray-500">{fmtUSDFull(row.committed)}</td>
-                    <td className="text-right py-1">{fmtUSDFull(row.invested)}</td>
-                    <td className="text-right py-1 text-gray-500">{fmtUSDFull(row.uninvested)}</td>
-                    <td className="text-right py-1">{fmtUSDFull(row.realized)}</td>
-                    <td className="text-right py-1">{fmtUSDFull(row.remainingValue)}</td>
-                    <td className="text-right py-1 text-gray-500">{fmtUSDFull(row.totalValue)}</td>
+                    <td className="text-right py-1">{fmtUSDFull(row.residualValue)}</td>
+                    <td className="text-right py-1 text-gray-500">{row.uncalled > 0 ? fmtUSDFull(row.uncalled) : '—'}</td>
                     <td className="text-right py-1 font-medium">{fmtUSDFull(row.fundAUM)}</td>
                   </tr>
                 ))}
                 <tr className="border-t border-gray-200 font-semibold">
                   <td className="pt-2 pr-3">Firm AUM</td>
-                  <td className="text-right pt-2 text-gray-500">
-                    {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.committed, 0))}
-                  </td>
                   <td className="text-right pt-2">
-                    {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.invested, 0))}
+                    {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.residualValue, 0))}
                   </td>
                   <td className="text-right pt-2 text-gray-500">
-                    {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.uninvested, 0))}
-                  </td>
-                  <td className="text-right pt-2">
-                    {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.realized, 0))}
-                  </td>
-                  <td className="text-right pt-2">
-                    {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.remainingValue, 0))}
-                  </td>
-                  <td className="text-right pt-2 text-gray-500">
-                    {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.totalValue, 0))}
+                    {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.uncalled, 0))}
                   </td>
                   <td className="text-right pt-2">{fmtUSDFull(firmAUM)}</td>
                 </tr>
@@ -389,10 +367,10 @@ export default function Home() {
           const companyOwnership = funds.reduce((s, f) => s + f.ownership, 0);
           const companyMOIC = companyInvested > 0 ? companyValue / companyInvested : 0;
 
-          // Collect unique co-investors across all tranches for this company
-          const coInvestorNames = Array.from(new Set(
+          // Collect unique lead investors across all tranches for this company
+          const leadNames = Array.from(new Set(
             getAllTranches(company)
-              .flatMap((t) => (t.notableCoInvestors || '').split(',').map((s: string) => s.trim()).filter(Boolean))
+              .flatMap((t) => (t.leadInvestor || '').split(',').map((s: string) => s.trim()).filter(Boolean))
           ));
 
           return (
@@ -442,9 +420,9 @@ export default function Home() {
                       </p>
                     )}
                   </div>
-                  {coInvestorNames.length > 0 && (
-                    <div className="flex gap-1.5 flex-wrap justify-end shrink-0 max-w-[170px]">
-                      {coInvestorNames.slice(0, 5).map((name) => (
+                  {leadNames.length > 0 && (
+                    <div className="flex gap-1.5 flex-wrap justify-end shrink-0 max-w-[160px]">
+                      {leadNames.slice(0, 5).map((name) => (
                         <LeadLogoSmall key={name} firmName={name} />
                       ))}
                     </div>
