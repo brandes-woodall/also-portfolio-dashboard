@@ -368,9 +368,13 @@ function applyLeadsTranches(
   if (!Object.keys(compLeads).length) return tranches;
   return tranches.map(t => {
     const existing = (t.leadInvestor || '').trim();
-    // Build candidate lead list by stage, then by instrument substring
+    // Normalize stage: strip qualifiers like "(Inception)", "(+)", "+" so that
+    // "Seed (Inception)" and "Seed+" both match the FSG round name "Seed".
+    const normalizedStage = t.stage.replace(/\s*\(.*?\)/, '').replace(/\+$/, '').trim();
+    // Build candidate lead list by stage (exact, then normalized), then by instrument substring
     const lead =
       compLeads[t.stage] ||
+      compLeads[normalizedStage] ||
       Object.entries(compLeads).find(([k]) =>
         t.instrument.toLowerCase().includes(k.toLowerCase())
       )?.[1] ||
