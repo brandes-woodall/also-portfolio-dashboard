@@ -238,7 +238,7 @@ export default function Home() {
       <div className="grid grid-cols-4 gap-4 mb-10">
         {[
           { label: 'Total Invested', value: fmtUSDFull(totalInvested) },
-          { label: 'Current Value',  value: fmtUSDFull(totalValue)    },
+          { label: 'Total Value',  value: fmtUSDFull(totalValue)    },
           { label: 'Portfolio MOIC', value: fmtMOIC(portfolioMOIC)    },
         ].map((stat) => (
           <div key={stat.label} className="border border-gray-200 rounded-xl p-5">
