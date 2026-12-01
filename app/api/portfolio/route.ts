@@ -39,7 +39,10 @@ async function fetchInvestorList(): Promise<Record<string, string[]>> {
     const result: Record<string, string[]> = {};
     for (let i = 3; i < rows.length; i++) { // rows 1-3 are blank/title/header
       const firm = (rows[i][2] || '').trim();           // col C
+      const type  = (rows[i][5] || '').trim();          // col F
       const coInvest = (rows[i][7] || '').trim();       // col H
+      // Exclude angels from the co-investor filter, except Charlie Songhurst
+      if (type === 'Angel' && firm !== 'Charlie Songhurst') continue;
       if (!firm || !coInvest) continue;
       for (const entry of coInvest.split(',')) {
         const co = entry.trim();
