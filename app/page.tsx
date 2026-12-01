@@ -389,10 +389,10 @@ export default function Home() {
           const companyOwnership = funds.reduce((s, f) => s + f.ownership, 0);
           const companyMOIC = companyInvested > 0 ? companyValue / companyInvested : 0;
 
-          // Collect unique lead investors across all tranches for this company
-          const leadNames = Array.from(new Set(
+          // Collect unique co-investors across all tranches for this company
+          const coInvestorNames = Array.from(new Set(
             getAllTranches(company)
-              .flatMap((t) => (t.leadInvestor || '').split(',').map((s: string) => s.trim()).filter(Boolean))
+              .flatMap((t) => (t.notableCoInvestors || '').split(',').map((s: string) => s.trim()).filter(Boolean))
           ));
 
           return (
@@ -442,9 +442,9 @@ export default function Home() {
                       </p>
                     )}
                   </div>
-                  {leadNames.length > 0 && (
+                  {coInvestorNames.length > 0 && (
                     <div className="flex gap-1.5 flex-wrap justify-end shrink-0 max-w-[170px]">
-                      {leadNames.slice(0, 6).map((name) => (
+                      {coInvestorNames.slice(0, 5).map((name) => (
                         <LeadLogoSmall key={name} firmName={name} />
                       ))}
                     </div>

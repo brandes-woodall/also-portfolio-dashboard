@@ -1220,32 +1220,6 @@ export default function CompanyPage() {
                                 )}
                               </div>
                             </div>
-                            {/* Right: lead investors + co-investors */}
-                            {(() => {
-                              const coinvestors = (t.notableCoInvestors || '').split(',').map((s: string) => s.trim()).filter(Boolean);
-                              return (leads.length > 0 || coinvestors.length > 0) ? (
-                                <div className="flex flex-col items-end gap-1 shrink-0">
-                                  {leads.length > 0 && (
-                                    <div className="flex items-center gap-2 text-xs text-gray-400">
-                                      <span>Lead Investor{leads.length > 1 ? 's' : ''}:</span>
-                                      {leads.map((name: string, li: number) => (
-                                        <span key={name} className="flex items-center gap-1.5">
-                                          {li > 0 && <span>{li === leads.length - 1 ? 'and' : ','}</span>}
-                                          <InvestorLogo firmName={name} />
-                                        </span>
-                                      ))}
-                                    </div>
-                                  )}
-                                  {coinvestors.length > 0 && (
-                                    <div className="flex items-center gap-3 flex-wrap justify-end">
-                                      {coinvestors.map((name: string) => (
-                                        <InvestorLogo key={name} firmName={name} />
-                                      ))}
-                                    </div>
-                                  )}
-                                </div>
-                              ) : null;
-                            })()}
                           </div>
                         </div>
                         );
