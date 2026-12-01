@@ -124,10 +124,12 @@ export async function sharedLogo(
   const cached = imageCache.get(fileId);
   if (cached && cached.expiresAt > Date.now()) return cached;
 
-  // Fetch image from Drive API (works for publicly-shared files + API key)
+  // Fetch image via lh3 — works for "anyone with the link" files without
+  // needing Drive API download scope. The folder listing gives us current
+  // fileIds so new uploads are always picked up fresh.
   const res = await fetch(
-    `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${API_KEY}`,
-    { cache: 'no-store' }
+    `https://lh3.googleusercontent.com/d/${fileId}`,
+    { headers: { 'User-Agent': 'Mozilla/5.0' }, cache: 'no-store' }
   );
   if (!res.ok) return null;
 
