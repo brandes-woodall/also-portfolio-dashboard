@@ -6,12 +6,7 @@
 //   Companies: https://drive.google.com/drive/folders/1tbsbP6OjKT_8qm-cAcqHdrMcPVaNfckY
 //
 // To add a logo: upload the file to the Drive folder. It appears on next cache refresh.
-// NOTE: The Drive folder must be shared as "Anyone with the link" for the API key
-// listing to work. If listing fails, falls back to driveManifest.json.
-
-import manifest from './driveManifest.json';
-type Manifest = { investors: Record<string, string>; companies: Record<string, string> };
-const m = manifest as Manifest;
+// The Drive folders are shared as "Anyone with the link" so the API key can list them.
 
 const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_API_KEY ?? '';
 
@@ -91,15 +86,6 @@ async function getSlugMap(kind: 'investors' | 'companies'): Promise<Map<string, 
   if (cached && cached.expiresAt > Date.now()) return cached.map;
 
   const map = await buildSlugMap(folderId);
-
-  // If the Drive listing failed or returned nothing, seed the map from the
-  // static manifest so logos continue to work even when the folder isn't
-  // publicly listed (requires folder-level "Anyone with the link" sharing).
-  if (map.size === 0) {
-    for (const [slug, fileId] of Object.entries(m[kind])) {
-      map.set(slug, fileId);
-    }
-  }
 
   folderCache[folderId] = { map, expiresAt: Date.now() + FOLDER_TTL_MS };
   return map;
