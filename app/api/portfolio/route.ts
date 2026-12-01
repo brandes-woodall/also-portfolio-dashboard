@@ -26,7 +26,7 @@ const COMPANY_TAB_NAMES = [
   'International Autonomy','Integral','Higlo','Halltech','Grounded',
   'GrayPass','General Intelligence Labs','Galadyne','Fyn','Freckle',
   'Fluidstack','Float Health','Eridale','Enoda','Drift Robotics',
-  'Crew','Cosmic Robotics','ConductorAI','Ceres','Cala','Blitz',
+  'Crew','Cosmic Robotics','Conductor AI','Ceres','Cala','Blitz',
   'Biosphere','Bels','Before Health','Atolla Skin Health','Atlas','Aran','Aptamino',
   'AnySignal','Andrenam','a37','4D Surgical',
 ];
