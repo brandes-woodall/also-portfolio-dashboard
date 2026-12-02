@@ -116,14 +116,14 @@ export default function Home() {
   };
 
   // Extract "City, ST" from an address string.
-  // Handles: "Street, Suite 400, City, ST ZIP" and "City, ST" and "Street, City, ST"
+  // Handles: "Street, Suite 400, City, ST ZIP", "City, ST", "Street, City, ST", "Paris, FR"
   const extractCityState = (address: string): string => {
     if (!address) return '';
     const parts = address.split(',').map((s) => s.trim());
-    // Find the state part (exactly 2 uppercase letters, optionally followed by ZIP)
+    // Find the state/country code part: 2 letters (any case), optionally followed by ZIP
     for (let i = 0; i < parts.length; i++) {
-      if (/^[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/.test(parts[i])) {
-        const state = parts[i].replace(/\s+\d{5}(-\d{4})?$/, '').trim();
+      if (/^[A-Za-z]{2}(\s+\d{5}(-\d{4})?)?$/.test(parts[i]) && parts[i].length <= 8) {
+        const state = parts[i].replace(/\s+\d{5}(-\d{4})?$/, '').trim().toUpperCase();
         // Walk backwards to find the city (skip suite/floor/unit/digits-only parts)
         for (let j = i - 1; j >= 0; j--) {
           const candidate = parts[j];
@@ -133,6 +133,8 @@ export default function Home() {
         }
       }
     }
+    // Fallback: 2-part address with no digits in first → "City, Region"
+    if (parts.length === 2 && !/\d/.test(parts[0])) return `${parts[0]}, ${parts[1]}`;
     // Fallback: if first part has digits (street), use second part
     if (/\d/.test(parts[0]) && parts[1]) return parts[1].trim();
     return parts[0].trim();
@@ -390,35 +392,38 @@ export default function Home() {
       </div>
 
       {/* ── Filters ── */}
-      <div className="flex items-center gap-2 flex-wrap mb-8">
-        {['All', 'AC1', 'AC2', 'AC3', 'Catalyst 0', 'ACES 0', 'ACES 1'].map((f) => (
-          <button
-            key={f}
-            onClick={() => setFundFilter(f)}
-            className="px-4 py-1.5 rounded-full text-sm border transition-colors"
-            style={fundFilter === f
-              ? { background: '#52514E', color: 'white', borderColor: '#52514E' }
-              : { background: 'white', color: '#52514E', borderColor: '#D5D3CE' }}
-          >
-            {f}
-          </button>
-        ))}
-        <div className="w-px h-6 mx-1" style={{ background: '#D5D3CE' }} />
-        {['All', 'Core', 'Ecosystem'].map((c) => (
-          <button
-            key={c}
-            onClick={() => setCatFilter(c)}
-            className="px-4 py-1.5 rounded-full text-sm border transition-colors"
-            style={catFilter === c
-              ? { background: '#52514E', color: 'white', borderColor: '#52514E' }
-              : { background: 'white', color: '#52514E', borderColor: '#D5D3CE' }}
-          >
-            {c}
-          </button>
-        ))}
-        {allCoInvestors.length > 0 && (
-          <>
-            <div className="w-px h-6 bg-gray-200 mx-1" />
+      <div className="mb-8 space-y-2">
+        {/* Row 1: fund + category buttons */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {['All', 'AC1', 'AC2', 'AC3', 'Catalyst 0', 'ACES 0', 'ACES 1'].map((f) => (
+            <button
+              key={f}
+              onClick={() => setFundFilter(f)}
+              className="px-4 py-1.5 rounded-full text-sm border transition-colors"
+              style={fundFilter === f
+                ? { background: '#52514E', color: 'white', borderColor: '#52514E' }
+                : { background: 'white', color: '#52514E', borderColor: '#D5D3CE' }}
+            >
+              {f}
+            </button>
+          ))}
+          <div className="w-px h-6 mx-1" style={{ background: '#D5D3CE' }} />
+          {['All', 'Core', 'Ecosystem'].map((c) => (
+            <button
+              key={c}
+              onClick={() => setCatFilter(c)}
+              className="px-4 py-1.5 rounded-full text-sm border transition-colors"
+              style={catFilter === c
+                ? { background: '#52514E', color: 'white', borderColor: '#52514E' }
+                : { background: 'white', color: '#52514E', borderColor: '#D5D3CE' }}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        {/* Row 2: dropdown filters */}
+        <div className="flex items-center gap-2">
+          {allCoInvestors.length > 0 && (
             <select
               value={coinvestorFilter}
               onChange={(e) => setCoinvestorFilter(e.target.value)}
@@ -432,11 +437,8 @@ export default function Home() {
                 <option key={name} value={name}>{name}</option>
               ))}
             </select>
-          </>
-        )}
-        {allCities.length > 0 && (
-          <>
-            <div className="w-px h-6 bg-gray-200 mx-1" />
+          )}
+          {allCities.length > 0 && (
             <select
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
@@ -450,8 +452,8 @@ export default function Home() {
                 <option key={city} value={city}>{city}</option>
               ))}
             </select>
-          </>
-        )}
+          )}
+        </div>
       </div>
 
       {/* ── Company Grid ── */}
@@ -486,7 +488,7 @@ export default function Home() {
             <div
               key={company.name}
               className="rounded-xl transition-all duration-150 flex flex-col"
-              style={{ background: '#FAF3E0', border: '0.5px solid #EDD97A' }}
+              style={{ background: 'rgba(250, 243, 224, 0.7)', border: '0.5px solid #EDD97A' }}
             >
               {/* Clickable area → company detail page */}
               <Link
