@@ -40,7 +40,7 @@ function LeadLogoSmall({ firmName }: { firmName: string }) {
 }
 import {
   Company,
-  fmtUSD, fmtUSDFull, fmtPct, fmtMOIC, toSlug,
+  fmtUSD, fmtUSDRoundM, fmtUSDFull, fmtPct, fmtMOIC, toSlug,
   isSafe,
 } from './lib/portfolio';
 
@@ -453,7 +453,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-400">NAV</p>
-                    <p className="text-sm font-medium text-gray-800">{fmtUSD(companyNAV)}</p>
+                    <p className="text-sm font-medium text-gray-800">{fmtUSDRoundM(companyNAV)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-400">Ownership</p>
