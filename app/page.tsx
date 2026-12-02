@@ -266,11 +266,15 @@ export default function Home() {
           height={52}
           className="object-contain mb-4"
         />
-        <p className="text-sm" style={{ color: '#898781' }}>{filtered.length} companies</p>
       </div>
 
       {/* ── Portfolio Stats ── */}
-      <div className="grid grid-cols-4 gap-4 mb-10">
+      <div className="grid grid-cols-5 gap-4 mb-10">
+        {/* Companies */}
+        <div className="border border-gray-200 rounded-xl p-5">
+          <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#898781' }}>Companies</p>
+          <p className="text-2xl font-medium" style={{ color: '#52514E' }}>{filtered.length}</p>
+        </div>
         {/* Total Invested */}
         <div className="border border-gray-200 rounded-xl p-5 relative group">
           <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#898781' }}>Total Invested</p>
@@ -488,7 +492,7 @@ export default function Home() {
             <div
               key={company.name}
               className="rounded-xl transition-all duration-150 flex flex-col"
-              style={{ background: 'rgba(250, 243, 224, 0.7)', border: '0.5px solid #EDD97A' }}
+              style={{ background: 'rgba(250, 243, 224, 0.7)', border: '0.5px solid #D5D3CE' }}
             >
               {/* Clickable area → company detail page */}
               <Link
@@ -504,7 +508,7 @@ export default function Home() {
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
                       className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden transition-colors"
-                      style={{ background: 'white', border: '0.5px solid #EDD97A' }}
+                      style={{ background: 'white', border: '0.5px solid #D5D3CE' }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -517,7 +521,7 @@ export default function Home() {
                   ) : (
                     <div
                       className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden"
-                      style={{ background: 'white', border: '0.5px solid #EDD97A' }}
+                      style={{ background: 'white', border: '0.5px solid #D5D3CE' }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -567,25 +571,25 @@ export default function Home() {
                 </div>
 
                 {/* Company-level summary stats */}
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-5 gap-1">
                   <div>
-                    <p className="text-xs" style={{ color: '#898781' }}>Invested</p>
+                    <p className="text-[10px] leading-tight" style={{ color: '#898781' }}>Invested</p>
                     <p className="text-sm font-medium" style={{ color: '#9A7B2F' }}>{fmtUSDRoundM(companyInvested)}</p>
                   </div>
                   <div>
-                    <p className="text-xs" style={{ color: '#898781' }}>Ownership</p>
+                    <p className="text-[10px] leading-tight" style={{ color: '#898781' }}>Ownership</p>
                     <p className="text-sm font-medium" style={{ color: '#9A7B2F' }}>{fmtPct(companyOwnership)}</p>
                   </div>
                   <div>
-                    <p className="text-xs" style={{ color: '#898781' }}>MOIC</p>
+                    <p className="text-[10px] leading-tight" style={{ color: '#898781' }}>MOIC</p>
                     <p className="text-sm font-medium" style={{ color: '#9A7B2F' }}>{fmtMOIC(companyMOIC)}</p>
                   </div>
                   <div>
-                    <p className="text-xs" style={{ color: '#898781' }}>NAV</p>
+                    <p className="text-[10px] leading-tight" style={{ color: '#898781' }}>NAV</p>
                     <p className="text-sm font-semibold" style={{ color: '#9A7B2F' }}>{fmtUSDRoundM(companyNAV)}</p>
                   </div>
                   <div>
-                    <p className="text-xs" style={{ color: '#898781' }}>Stage</p>
+                    <p className="text-[10px] leading-tight" style={{ color: '#898781' }}>Stage</p>
                     {company.currentStage ? (
                       <p className="text-sm font-medium" style={{ color: '#9A7B2F' }}>{company.currentStage}</p>
                     ) : (
@@ -614,7 +618,7 @@ export default function Home() {
                       const safe = isSafe(f.shares, f.safeCap);
 
                       return (
-                        <div key={f.label} className="rounded-lg p-3" style={{ background: 'white', border: '0.5px solid #EDD97A' }}>
+                        <div key={f.label} className="rounded-lg p-3" style={{ background: 'white', border: '0.5px solid #D5D3CE' }}>
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-semibold" style={{ color: '#9A7B2F' }}>{f.label}</span>
                             {safe && (

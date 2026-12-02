@@ -176,7 +176,7 @@ function EmailSection({ slug }: { slug: string }) {
 
   const EmailRow = ({ email, index }: { email: Email; index: number }) => (
     <div
-      className="flex items-center rounded-lg bg-gray-50 hover:bg-yellow-50 border border-transparent hover:border-yellow-200 transition-colors group"
+      className="flex items-center rounded-lg bg-gray-50 hover:bg-gray-50 border border-transparent hover:border-gray-300 transition-colors group"
       onMouseEnter={() => setHoveredId(email.id)}
       onMouseLeave={() => setHoveredId(null)}
     >
@@ -223,7 +223,7 @@ function EmailSection({ slug }: { slug: string }) {
           <button
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            className="text-xs text-gray-400 hover:text-amber-600 transition-colors disabled:opacity-40"
+            className="text-xs text-gray-400 hover:text-[#9A7B2F] transition-colors disabled:opacity-40"
           >
             {uploading ? 'Uploading…' : '↑ Upload .eml / .pdf'}
           </button>
@@ -304,7 +304,7 @@ function InvestmentMaterials({ slug }: { slug: string }) {
         <h3 className="text-sm font-semibold text-gray-700">Investment Materials</h3>
         <button
           onClick={() => setAdding((a) => !a)}
-          className="text-xs text-gray-400 hover:text-amber-600 transition-colors"
+          className="text-xs text-gray-400 hover:text-[#9A7B2F] transition-colors"
         >
           {adding ? 'Cancel' : '+ Box Folder'}
         </button>
@@ -319,7 +319,7 @@ function InvestmentMaterials({ slug }: { slug: string }) {
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && save()}
             autoFocus
-            className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-yellow-400"
+            className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400"
           />
           <input
             type="text"
@@ -327,7 +327,7 @@ function InvestmentMaterials({ slug }: { slug: string }) {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && save()}
-            className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-yellow-400"
+            className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400"
           />
           <button
             onClick={save}
@@ -352,7 +352,7 @@ function InvestmentMaterials({ slug }: { slug: string }) {
                     href={folder.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-medium text-gray-600 hover:text-amber-600"
+                    className="text-xs font-medium text-gray-600 hover:text-[#9A7B2F]"
                   >
                     {folder.title}
                   </a>
@@ -378,7 +378,7 @@ function InvestmentMaterials({ slug }: { slug: string }) {
                     href={folder.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block text-xs text-gray-400 bg-gray-50 rounded-xl p-4 text-center hover:bg-yellow-50 hover:text-amber-600 transition-colors"
+                    className="block text-xs text-gray-400 bg-gray-50 rounded-xl p-4 text-center hover:bg-gray-50 hover:text-[#9A7B2F] transition-colors"
                   >
                     Open in Box →
                   </a>
@@ -558,14 +558,14 @@ function MediaSection({ slug }: { slug: string }) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setAddMode((m) => m === 'link' ? 'none' : 'link')}
-              className="text-xs text-gray-400 hover:text-amber-600 transition-colors"
+              className="text-xs text-gray-400 hover:text-[#9A7B2F] transition-colors"
             >
               {addMode === 'link' ? 'Cancel' : '+ Link'}
             </button>
             <button
               onClick={() => { setAddMode('none'); fileRef.current?.click(); }}
               disabled={uploading}
-              className="text-xs text-gray-400 hover:text-amber-600 transition-colors disabled:opacity-40"
+              className="text-xs text-gray-400 hover:text-[#9A7B2F] transition-colors disabled:opacity-40"
             >
               {uploading ? 'Uploading…' : '↑ Image'}
             </button>
@@ -582,7 +582,7 @@ function MediaSection({ slug }: { slug: string }) {
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && saveLink()}
               autoFocus
-              className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-yellow-400"
+              className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400"
             />
             <input
               type="text"
@@ -590,7 +590,7 @@ function MediaSection({ slug }: { slug: string }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && saveLink()}
-              className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-yellow-400"
+              className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400"
             />
             <button
               onClick={saveLink}
@@ -607,7 +607,7 @@ function MediaSection({ slug }: { slug: string }) {
         ) : (
           <div className="space-y-1.5">
             {visible.map((item) => (
-              <div key={item.id} className="rounded-lg bg-gray-50 group overflow-hidden border border-transparent hover:border-yellow-200 transition-colors">
+              <div key={item.id} className="rounded-lg bg-gray-50 group overflow-hidden border border-transparent hover:border-gray-300 transition-colors">
                 {item.type === 'image' ? (
                   <div className="flex items-center gap-2.5 p-2.5">
                     <button
@@ -623,7 +623,7 @@ function MediaSection({ slug }: { slug: string }) {
                     </button>
                     <button
                       onClick={() => setLightbox(item)}
-                      className="flex-1 text-xs font-medium text-gray-700 hover:text-amber-600 truncate text-left"
+                      className="flex-1 text-xs font-medium text-gray-700 hover:text-[#9A7B2F] truncate text-left"
                     >
                       {item.originalName}
                     </button>
@@ -662,7 +662,7 @@ function MediaSection({ slug }: { slug: string }) {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-gray-700 hover:text-amber-600 line-clamp-2 leading-snug">
+                          <p className="text-xs font-medium text-gray-700 hover:text-[#9A7B2F] line-clamp-2 leading-snug">
                             {item.title}
                           </p>
                           {item.date && (
@@ -678,7 +678,7 @@ function MediaSection({ slug }: { slug: string }) {
                       <div className="flex items-center gap-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
                           onClick={() => editingId === item.id ? closeEdit() : openEdit(item)}
-                          className="text-xs text-gray-400 hover:text-amber-600"
+                          className="text-xs text-gray-400 hover:text-[#9A7B2F]"
                         >
                           {editingId === item.id ? 'Cancel' : 'Edit'}
                         </button>
@@ -703,7 +703,7 @@ function MediaSection({ slug }: { slug: string }) {
                             <button
                               onClick={() => thumbRef.current?.click()}
                               disabled={editSaving}
-                              className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-500 hover:border-yellow-400 hover:text-amber-600 disabled:opacity-40"
+                              className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-500 hover:border-gray-400 hover:text-[#9A7B2F] disabled:opacity-40"
                             >
                               {item.thumbnail ? 'Replace' : 'Upload image'}
                             </button>
@@ -722,7 +722,7 @@ function MediaSection({ slug }: { slug: string }) {
                             type="date"
                             value={editDate}
                             onChange={(e) => setEditDate(e.target.value)}
-                            className="text-xs border border-gray-200 rounded px-2 py-1 focus:outline-none focus:border-yellow-400 flex-1"
+                            className="text-xs border border-gray-200 rounded px-2 py-1 focus:outline-none focus:border-gray-400 flex-1"
                           />
                           <button
                             onClick={() => saveDate(item.id)}
@@ -846,7 +846,7 @@ function PressSection({ slug }: { slug: string }) {
         <h3 className="text-sm font-semibold text-gray-700">Press</h3>
         <button
           onClick={() => setAdding((a) => !a)}
-          className="text-xs text-gray-400 hover:text-amber-600 transition-colors"
+          className="text-xs text-gray-400 hover:text-[#9A7B2F] transition-colors"
         >
           {adding ? 'Cancel' : '+ Link'}
         </button>
@@ -861,7 +861,7 @@ function PressSection({ slug }: { slug: string }) {
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && save()}
             autoFocus
-            className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-yellow-400"
+            className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400"
           />
           <input
             type="text"
@@ -869,7 +869,7 @@ function PressSection({ slug }: { slug: string }) {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && save()}
-            className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-yellow-400"
+            className="w-full text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gray-400"
           />
           <button
             onClick={save}
@@ -888,7 +888,7 @@ function PressSection({ slug }: { slug: string }) {
           visibleLinks.map((link) => (
             <div
               key={link.id}
-              className="rounded-lg bg-gray-50 group overflow-hidden border border-transparent hover:border-yellow-200 transition-colors"
+              className="rounded-lg bg-gray-50 group overflow-hidden border border-transparent hover:border-gray-300 transition-colors"
             >
               <div className="flex items-start gap-2.5 p-2.5">
                 <a
@@ -907,7 +907,7 @@ function PressSection({ slug }: { slug: string }) {
                     />
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-gray-700 hover:text-amber-600 line-clamp-2 leading-snug">
+                    <p className="text-xs font-medium text-gray-700 hover:text-[#9A7B2F] line-clamp-2 leading-snug">
                       {link.title}
                     </p>
                     {link.date && (
@@ -923,7 +923,7 @@ function PressSection({ slug }: { slug: string }) {
                 <div className="flex items-center gap-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={() => editingId === link.id ? closeEdit() : openEdit(link)}
-                    className="text-xs text-gray-400 hover:text-amber-600"
+                    className="text-xs text-gray-400 hover:text-[#9A7B2F]"
                   >
                     {editingId === link.id ? 'Cancel' : 'Edit'}
                   </button>
@@ -948,7 +948,7 @@ function PressSection({ slug }: { slug: string }) {
                       <button
                         onClick={() => thumbRef.current?.click()}
                         disabled={editSaving}
-                        className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-500 hover:border-yellow-400 hover:text-amber-600 disabled:opacity-40"
+                        className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-500 hover:border-gray-400 hover:text-[#9A7B2F] disabled:opacity-40"
                       >
                         {link.thumbnail ? 'Replace' : 'Upload image'}
                       </button>
@@ -967,7 +967,7 @@ function PressSection({ slug }: { slug: string }) {
                       type="date"
                       value={editDate}
                       onChange={(e) => setEditDate(e.target.value)}
-                      className="text-xs border border-gray-200 rounded px-2 py-1 focus:outline-none focus:border-yellow-400 flex-1"
+                      className="text-xs border border-gray-200 rounded px-2 py-1 focus:outline-none focus:border-gray-400 flex-1"
                     />
                     <button
                       onClick={() => saveDate(link.id)}
@@ -1025,7 +1025,7 @@ export default function CompanyPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
         <p className="text-gray-400 text-lg">Company not found.</p>
-        <Link href="/" className="text-sm text-amber-600 hover:text-amber-700 hover:underline">
+        <Link href="/" className="text-sm hover:underline" style={{ color: "#9A7B2F" }}">
           ← Back to portfolio
         </Link>
       </div>
@@ -1118,7 +1118,7 @@ export default function CompanyPage() {
           </span>
         ))}
         {company.category && (
-          <span className="text-xs px-2.5 py-0.5 rounded-full bg-yellow-50 text-amber-700">
+          <span className="text-xs px-2.5 py-0.5 rounded-full" style={{ background: "white", color: "#9A7B2F", border: "0.5px solid #D5D3CE" }}>
             {company.category}
           </span>
         )}
@@ -1127,7 +1127,7 @@ export default function CompanyPage() {
       {/* ── Summary stats ── */}
       <div className="grid grid-cols-5 gap-4 mb-6">
         <div className="border border-gray-200 rounded-xl p-4">
-          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Invested</p>
+          <p className="text-xs uppercase tracking-wide mb-1" style={{ color: "#898781" }}>Invested</p>
           <p className="text-xl font-medium text-gray-900">{fmtUSDRoundM(companyInvested)}</p>
         </div>
         <div className="border border-gray-200 rounded-xl p-4">
@@ -1159,7 +1159,7 @@ export default function CompanyPage() {
               const safe = isSafe(f.shares, f.safeCap);
 
               return (
-                <div key={f.label} className="rounded-lg p-4" style={{ background: 'var(--ac-yellow)', border: '0.5px solid var(--ac-yellow-border)' }}>
+                <div key={f.label} className="rounded-lg p-4" style={{ background: 'rgba(250, 243, 224, 0.7)', border: '0.5px solid #D5D3CE' }}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold text-gray-700">{f.label}</span>
                     {safe && (
@@ -1203,7 +1203,7 @@ export default function CompanyPage() {
                             <div className="flex flex-col gap-1 flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
                                 {t.stage && (
-                                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-yellow-50 text-amber-700">
+                                  <span className="text-xs px-2.5 py-0.5 rounded-full" style={{ background: "white", color: "#9A7B2F", border: "0.5px solid #D5D3CE" }}>
                                     {t.stage}
                                   </span>
                                 )}
@@ -1256,13 +1256,13 @@ export default function CompanyPage() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {founders.map((founder, i) => (
-              <div key={i} className="border border-gray-200 rounded-xl p-4 hover:border-yellow-300 transition-colors">
+              <div key={i} className="border border-gray-200 rounded-xl p-4 hover:border-gray-300 transition-colors">
                 {linkedins[i] ? (
                   <a
                     href={linkedins[i].startsWith('http') ? linkedins[i] : `https://${linkedins[i]}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-medium text-gray-900 hover:text-amber-600 hover:underline"
+                    className="text-sm font-medium text-gray-900 hover:text-[#9A7B2F] hover:underline"
                   >
                     {founder}
                   </a>
