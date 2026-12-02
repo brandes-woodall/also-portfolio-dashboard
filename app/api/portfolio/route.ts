@@ -361,17 +361,31 @@ type TrancheDetail = FundSummary['tranches'][number];
 
 // Apply lead investor data (from company tabs) to tranche details.
 // Flattens all leads across all rounds — no round-matching needed.
-// Only fills in leadInvestor if it isn't already populated from the Track Record tab.
+// Match each tranche's stage to its round in compLeads and assign only that
+// round's lead(s). Strips parenthetical suffixes before comparing so
+// "Pre-Seed (Inception)" matches "Pre-Seed", "Series A-1" matches "Series A-1", etc.
+function normalizeRound(s: string): string {
+  return s.replace(/\s*\(.*?\)/g, '').trim().toLowerCase();
+}
 function applyLeadsTranches(
   tranches: TrancheDetail[],
   compLeads: Record<string, string[]>
 ): TrancheDetail[] {
-  const allLeads = Array.from(new Set(Object.values(compLeads).flat()));
-  if (!allLeads.length) return tranches;
-  const leadsStr = allLeads.join(', ');
+  if (!Object.keys(compLeads).length) return tranches;
+  // Build a lookup keyed by normalised round name
+  const lookup: Record<string, string> = {};
+  for (const [round, firms] of Object.entries(compLeads)) {
+    if (firms.length) lookup[normalizeRound(round)] = firms.join(', ');
+  }
   return tranches.map(t => {
-    const existing = (t.leadInvestor || '').trim();
-    if (!existing) return { ...t, leadInvestor: leadsStr };
+    const stage = (t.stage || '').trim();
+    if (!stage) return t;
+    const key = normalizeRound(stage);
+    const matched = lookup[key];
+    // Only set if not already populated from the sheet
+    if (matched && !(t.leadInvestor || '').trim()) {
+      return { ...t, leadInvestor: matched };
+    }
     return t;
   });
 }
@@ -580,9 +594,16 @@ export async function GET() {
         const aces0    = aggregateTranches(aces0Company);
         const aces1    = aggregateTranches(aces1Company);
 
-        // Lead investor and co-investor data come directly from the
-        // Lead Investor / Notable Co-Investors columns in each Track Record tab.
-        // No global fallback overlay — that caused every investor to appear on every tranche.
+        // Apply per-round lead investors from the FSG company tabs.
+        // Matches each tranche's stage to the matching round name (fuzzy, strips parentheticals).
+        // Source: FSG Backend sheet, company tab → INVESTORS section (read-only — NEVER edit).
+        const compLeads = companyLeads[colloquialName] || companyLeads[colloquialName.replace(/\s/g, '')] || {};
+        ac1.tranches      = applyLeadsTranches(ac1.tranches,      compLeads);
+        ac2.tranches      = applyLeadsTranches(ac2.tranches,      compLeads);
+        ac3.tranches      = applyLeadsTranches(ac3.tranches,      compLeads);
+        catalyst.tranches = applyLeadsTranches(catalyst.tranches, compLeads);
+        aces0.tranches    = applyLeadsTranches(aces0.tranches,    compLeads);
+        aces1.tranches    = applyLeadsTranches(aces1.tranches,    compLeads);
 
         const sharesOutstanding = Math.max(
           ac1.sharesOutstanding, ac2.sharesOutstanding, ac3.sharesOutstanding,
