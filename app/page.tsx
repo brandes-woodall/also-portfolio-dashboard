@@ -237,18 +237,23 @@ export default function Home() {
       {/* ── Portfolio Stats ── */}
       <div className="grid grid-cols-4 gap-4 mb-10">
         {[
-          { label: 'Total Invested', value: fmtUSDFull(totalInvested) },
-          { label: 'Total Value',  value: fmtUSDFull(totalValue)    },
-          { label: 'Portfolio MOIC', value: fmtMOIC(portfolioMOIC)    },
+          { label: 'Total Invested', rounded: fmtUSDRoundM(totalInvested), full: fmtUSDFull(totalInvested) },
+          { label: 'Total Value',    rounded: fmtUSDRoundM(totalValue),    full: fmtUSDFull(totalValue)    },
+          { label: 'Portfolio MOIC', rounded: fmtMOIC(portfolioMOIC),      full: null                      },
         ].map((stat) => (
           <div key={stat.label} className="border border-gray-200 rounded-xl p-5">
             <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">{stat.label}</p>
-            <p className="text-2xl font-medium text-gray-900">{stat.value}</p>
+            <p
+              className="text-2xl font-medium text-gray-900"
+              title={stat.full ?? undefined}
+            >
+              {stat.rounded}
+            </p>
           </div>
         ))}
         <div className="border border-gray-200 rounded-xl p-5 relative group">
           <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Firm AUM</p>
-          <p className="text-2xl font-medium text-gray-900">{fmtUSDFull(firmAUM)}</p>
+          <p className="text-2xl font-medium text-gray-900" title={fmtUSDFull(firmAUM)}>{fmtUSDRoundM(firmAUM)}</p>
 
           {/* Hover breakdown — 7-column AUM table */}
           <div
@@ -449,11 +454,7 @@ export default function Home() {
                 <div className="grid grid-cols-5 gap-2">
                   <div>
                     <p className="text-xs text-gray-400">Invested</p>
-                    <p className="text-sm font-medium text-gray-800">{fmtUSD(companyInvested)}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-400">NAV</p>
-                    <p className="text-sm font-medium text-gray-800">{fmtUSDRoundM(companyNAV)}</p>
+                    <p className="text-sm font-medium text-gray-800">{fmtUSDRoundM(companyInvested)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-400">Ownership</p>
@@ -462,6 +463,10 @@ export default function Home() {
                   <div>
                     <p className="text-xs text-gray-400">MOIC</p>
                     <p className="text-sm font-medium text-gray-800">{fmtMOIC(companyMOIC)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400">NAV</p>
+                    <p className="text-sm font-medium text-gray-800">{fmtUSDRoundM(companyNAV)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-400">Current Stage</p>
@@ -504,7 +509,7 @@ export default function Home() {
                           <div className="grid grid-cols-3 gap-2">
                             <div>
                               <p className="text-xs text-gray-400">Invested</p>
-                              <p className="text-xs font-medium text-gray-700">{fmtUSD(f.investment)}</p>
+                              <p className="text-xs font-medium text-gray-700">{fmtUSDRoundM(f.investment)}</p>
                             </div>
                             <div>
                               <p className="text-xs text-gray-400">Ownership</p>

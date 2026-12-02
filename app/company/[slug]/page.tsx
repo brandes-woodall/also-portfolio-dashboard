@@ -1129,11 +1129,7 @@ export default function CompanyPage() {
       <div className="grid grid-cols-5 gap-4 mb-6">
         <div className="border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Invested</p>
-          <p className="text-xl font-medium text-gray-900">{fmtUSD(companyInvested)}</p>
-        </div>
-        <div className="border border-gray-200 rounded-xl p-4">
-          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">NAV</p>
-          <p className="text-xl font-medium text-gray-900">{fmtUSD(companyNAV)}</p>
+          <p className="text-xl font-medium text-gray-900">{fmtUSDRoundM(companyInvested)}</p>
         </div>
         <div className="border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Ownership</p>
@@ -1142,6 +1138,10 @@ export default function CompanyPage() {
         <div className="border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">MOIC</p>
           <p className="text-xl font-medium text-gray-900">{fmtMOIC(companyMOIC)}</p>
+        </div>
+        <div className="border border-gray-200 rounded-xl p-4">
+          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">NAV</p>
+          <p className="text-xl font-medium text-gray-900">{fmtUSDRoundM(companyNAV)}</p>
         </div>
         <div className="border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Current Stage</p>
@@ -1172,15 +1172,11 @@ export default function CompanyPage() {
                   <div className="grid grid-cols-5 gap-2 mb-3">
                     <div>
                       <span className="text-xs text-gray-400">Invested</span>
-                      <p className="text-xs font-medium text-gray-700">{fmtUSD(f.investment)}</p>
-                    </div>
-                    <div>
-                      <span className="text-xs text-gray-400">NAV</span>
-                      <p className="text-xs font-medium text-gray-700">{fmtUSD(f.residualValue)}</p>
+                      <p className="text-xs font-medium text-gray-700">{fmtUSDRoundM(f.investment)}</p>
                     </div>
                     <div>
                       <span className="text-xs text-gray-400">Total Value</span>
-                      <p className="text-xs font-medium text-gray-700">{fmtUSD(f.value)}</p>
+                      <p className="text-xs font-medium text-gray-700">{fmtUSDRoundM(f.value)}</p>
                     </div>
                     <div>
                       <span className="text-xs text-gray-400">Ownership</span>
@@ -1189,6 +1185,10 @@ export default function CompanyPage() {
                     <div>
                       <span className="text-xs text-gray-400">MOIC</span>
                       <p className="text-xs font-medium text-gray-700">{fmtMOIC(f.moic)}</p>
+                    </div>
+                    <div>
+                      <span className="text-xs text-gray-400">NAV</span>
+                      <p className="text-xs font-medium text-gray-700">{fmtUSDRoundM(f.residualValue)}</p>
                     </div>
                   </div>
                   {/* Tranche detail */}
@@ -1219,12 +1219,12 @@ export default function CompanyPage() {
                               <div className="flex items-center gap-4 text-xs">
                                 <div>
                                   <span className="text-gray-400">Invested </span>
-                                  <span className="text-gray-700 font-medium">{fmtUSD(t.amount)}</span>
+                                  <span className="text-gray-700 font-medium">{fmtUSDRoundM(t.amount)}</span>
                                 </div>
                                 {t.residualValue > 0 && (
                                   <div>
                                     <span className="text-gray-400">NAV </span>
-                                    <span className="text-gray-700 font-medium">{fmtUSD(t.residualValue)}</span>
+                                    <span className="text-gray-700 font-medium">{fmtUSDRoundM(t.residualValue)}</span>
                                   </div>
                                 )}
                                 {t.postMoneyCap > 0 && (
