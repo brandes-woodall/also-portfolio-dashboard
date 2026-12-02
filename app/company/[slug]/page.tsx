@@ -1271,7 +1271,7 @@ export default function CompanyPage() {
                     href={linkedins[i].startsWith('http') ? linkedins[i] : `https://${linkedins[i]}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-medium text-gray-900 hover:text-[#9A7B2F] hover:underline"
+                    className="text-sm font-medium text-gray-900 hover:text-[#9A7B2F] transition-colors"
                   >
                     {founder}
                   </a>
