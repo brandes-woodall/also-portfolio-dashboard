@@ -91,17 +91,27 @@ export default function Home() {
   const firmAUM = fundAUMBreakdown.reduce((s, f) => s + f.fundAUM, 0);
 
   // ── Filter ────────────────────────────────────────────────────────────────
-  // Returns the dollars invested in a company that count under the current
-  // fund filter (e.g. when the filter is "AC2", only AC2 dollars; when "All",
-  // sum across all funds). Used both for filtering and for sort order.
+  // Returns the NAV (residual value) in a company that counts under the current
+  // fund filter. Used both for filtering and for sort order.
   const investedUnderFilter = (c: Company) => {
-    if (fundFilter === 'AC1')      return c.ac1Investment;
-    if (fundFilter === 'AC2')      return c.ac2Investment;
-    if (fundFilter === 'AC3')      return c.ac3Investment;
+    if (fundFilter === 'AC1')        return c.ac1Investment;
+    if (fundFilter === 'AC2')        return c.ac2Investment;
+    if (fundFilter === 'AC3')        return c.ac3Investment;
     if (fundFilter === 'Catalyst 0') return c.catalystInvestment;
-    if (fundFilter === 'ACES 0')   return c.aces0Investment;
-    if (fundFilter === 'ACES 1')   return c.aces1Investment;
+    if (fundFilter === 'ACES 0')     return c.aces0Investment;
+    if (fundFilter === 'ACES 1')     return c.aces1Investment;
     return c.ac1Investment + c.ac2Investment + c.ac3Investment + c.catalystInvestment + c.aces0Investment + c.aces1Investment;
+  };
+
+  // NAV (residual value) under the current fund filter — used for sort order.
+  const navUnderFilter = (c: Company) => {
+    if (fundFilter === 'AC1')        return c.ac1ResidualValue;
+    if (fundFilter === 'AC2')        return c.ac2ResidualValue;
+    if (fundFilter === 'AC3')        return c.ac3ResidualValue;
+    if (fundFilter === 'Catalyst 0') return c.catalystResidualValue;
+    if (fundFilter === 'ACES 0')     return c.aces0ResidualValue;
+    if (fundFilter === 'ACES 1')     return c.aces1ResidualValue;
+    return c.ac1ResidualValue + c.ac2ResidualValue + c.ac3ResidualValue + c.catalystResidualValue + c.aces0ResidualValue + c.aces1ResidualValue;
   };
 
   // Collect all unique investors (leads + co-investors) across every company's tranches
@@ -161,7 +171,7 @@ export default function Home() {
         );
       return fundOk && catOk && coinvestorOk;
     })
-    .sort((a, b) => investedUnderFilter(b) - investedUnderFilter(a));
+    .sort((a, b) => navUnderFilter(b) - navUnderFilter(a));
 
   // ── Portfolio stats ───────────────────────────────────────────────────────
   let totalInvested = 0;
