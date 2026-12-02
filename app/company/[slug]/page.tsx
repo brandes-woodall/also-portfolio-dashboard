@@ -1195,7 +1195,10 @@ export default function CompanyPage() {
                     <div className="border-t border-gray-200 pt-2 space-y-2">
                       <p className="text-xs text-gray-400 mb-1">Tranches</p>
                       {f.tranches.map((t, i) => {
-                        const leads = (t.leadInvestor || '').split(',').map((s: string) => s.trim()).filter(Boolean);
+                        const trancheInvestors = [
+                          ...(t.leadInvestor || '').split(',').map((s: string) => s.trim()).filter(Boolean),
+                          ...(t.notableCoInvestors || '').split(',').map((s: string) => s.trim()).filter(Boolean),
+                        ].filter((n) => n.toLowerCase() !== 'also capital');
                         return (
                         <div key={i} className="rounded-lg p-2.5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
                           <div className="flex items-center gap-4">
@@ -1232,6 +1235,14 @@ export default function CompanyPage() {
                                 )}
                               </div>
                             </div>
+                            {/* Right: investor logos */}
+                            {trancheInvestors.length > 0 && (
+                              <div className="flex items-center gap-2 flex-wrap justify-end shrink-0">
+                                {trancheInvestors.map((name) => (
+                                  <InvestorLogo key={name} firmName={name} />
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                         );
