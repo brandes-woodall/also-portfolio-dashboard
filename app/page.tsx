@@ -310,8 +310,8 @@ export default function Home() {
               <thead>
                 <tr className="text-xs uppercase tracking-wide" style={{ color: '#898781' }}>
                   <th className="text-left font-normal pb-2">Fund</th>
-                  <th className="text-right font-normal pb-2">Realized</th>
-                  <th className="text-right font-normal pb-2">Residual (NAV)</th>
+                  <th className="text-right font-normal pb-2">Realized Value</th>
+                  <th className="text-right font-normal pb-2">Residual Value</th>
                   <th className="text-right font-normal pb-2">Total Value</th>
                 </tr>
               </thead>
