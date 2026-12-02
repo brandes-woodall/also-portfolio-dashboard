@@ -580,29 +580,9 @@ export async function GET() {
         const aces0    = aggregateTranches(aces0Company);
         const aces1    = aggregateTranches(aces1Company);
 
-        // Overlay lead investors from company-tab INVESTORS sections
-        // Try exact name first, then name with spaces stripped (handles "Conductor AI" → "ConductorAI" tab mismatch)
-        const compLeads = companyLeads[colloquialName] || companyLeads[colloquialName.replace(/\s/g, '')] || {};
-        ac1.tranches      = applyLeadsTranches(ac1.tranches,      compLeads);
-        ac2.tranches      = applyLeadsTranches(ac2.tranches,      compLeads);
-        ac3.tranches      = applyLeadsTranches(ac3.tranches,      compLeads);
-        catalyst.tranches = applyLeadsTranches(catalyst.tranches, compLeads);
-        aces0.tranches    = applyLeadsTranches(aces0.tranches,    compLeads);
-        aces1.tranches    = applyLeadsTranches(aces1.tranches,    compLeads);
-
-        // Overlay co-investors from the Investor List tab
-        const coFirms = investorList[colloquialName] || [];
-        const coInvestorsStr = coFirms.join(', ');
-        if (coInvestorsStr) {
-          const applyCoInvestors = (ts: typeof ac1.tranches) =>
-            ts.map(t => ({ ...t, notableCoInvestors: t.notableCoInvestors || coInvestorsStr }));
-          ac1.tranches      = applyCoInvestors(ac1.tranches);
-          ac2.tranches      = applyCoInvestors(ac2.tranches);
-          ac3.tranches      = applyCoInvestors(ac3.tranches);
-          catalyst.tranches = applyCoInvestors(catalyst.tranches);
-          aces0.tranches    = applyCoInvestors(aces0.tranches);
-          aces1.tranches    = applyCoInvestors(aces1.tranches);
-        }
+        // Lead investor and co-investor data come directly from the
+        // Lead Investor / Notable Co-Investors columns in each Track Record tab.
+        // No global fallback overlay — that caused every investor to appear on every tranche.
 
         const sharesOutstanding = Math.max(
           ac1.sharesOutstanding, ac2.sharesOutstanding, ac3.sharesOutstanding,
