@@ -115,24 +115,43 @@ export default function Home() {
     return c.ac1ResidualValue + c.ac2ResidualValue + c.ac3ResidualValue + c.catalystResidualValue + c.aces0ResidualValue + c.aces1ResidualValue;
   };
 
-  // Extract city from address — handles "123 Main St, San Francisco, CA" and "San Francisco, CA"
-  const extractCity = (address: string): string => {
+  // Extract "City, ST" from an address string.
+  // Handles: "Street, Suite 400, City, ST ZIP" and "City, ST" and "Street, City, ST"
+  const extractCityState = (address: string): string => {
     if (!address) return '';
     const parts = address.split(',').map((s) => s.trim());
-    // If first part has digits it's a street address; city is second part
+    // Find the state part (exactly 2 uppercase letters, optionally followed by ZIP)
+    for (let i = 0; i < parts.length; i++) {
+      if (/^[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/.test(parts[i])) {
+        const state = parts[i].replace(/\s+\d{5}(-\d{4})?$/, '').trim();
+        // Walk backwards to find the city (skip suite/floor/unit/digits-only parts)
+        for (let j = i - 1; j >= 0; j--) {
+          const candidate = parts[j];
+          if (/suite|floor|ste\b|fl\b|unit|apt\b|#/i.test(candidate)) continue;
+          if (/^\d/.test(candidate)) continue; // street number
+          return `${candidate}, ${state}`;
+        }
+      }
+    }
+    // Fallback: if first part has digits (street), use second part
     if (/\d/.test(parts[0]) && parts[1]) return parts[1].trim();
     return parts[0].trim();
   };
 
-  // Collect unique cities from company addresses
+  // Collect unique "City, ST" values from company addresses, sorted by state then city
   const allCities = useMemo(() => {
     const set = new Set<string>();
     for (const c of companies) {
       if (!c.address) continue;
-      const city = extractCity(c.address);
-      if (city) set.add(city);
+      const cityState = extractCityState(c.address);
+      if (cityState) set.add(cityState);
     }
-    return Array.from(set).sort();
+    return Array.from(set).sort((a, b) => {
+      const stateA = a.split(',')[1]?.trim() ?? '';
+      const stateB = b.split(',')[1]?.trim() ?? '';
+      if (stateA !== stateB) return stateA.localeCompare(stateB);
+      return a.localeCompare(b);
+    });
   }, [companies]);
 
   // Collect all unique investors (leads + co-investors) across every company's tranches
@@ -192,7 +211,7 @@ export default function Home() {
         );
       const locationOk =
         locationFilter === 'All' ||
-        extractCity(c.address || '') === locationFilter;
+        extractCityState(c.address || '') === locationFilter;
       return fundOk && catOk && coinvestorOk && locationOk;
     })
     .sort((a, b) => navUnderFilter(b) - navUnderFilter(a));
@@ -245,32 +264,32 @@ export default function Home() {
           height={52}
           className="object-contain mb-4"
         />
-        <p className="text-gray-400 text-sm">{filtered.length} companies</p>
+        <p className="text-sm" style={{ color: '#898781' }}>{filtered.length} companies</p>
       </div>
 
       {/* ── Portfolio Stats ── */}
       <div className="grid grid-cols-4 gap-4 mb-10">
         {/* Total Invested */}
         <div className="border border-gray-200 rounded-xl p-5 relative group">
-          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Total Invested</p>
-          <p className="text-2xl font-medium text-gray-900" title={fmtUSDFull(totalInvested)}>{fmtUSDRoundM(totalInvested)}</p>
+          <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#898781' }}>Total Invested</p>
+          <p className="text-2xl font-medium" style={{ color: '#52514E' }} title={fmtUSDFull(totalInvested)}>{fmtUSDRoundM(totalInvested)}</p>
           <div className="absolute top-full left-0 mt-2 z-50 w-72 bg-white border border-gray-200 rounded-xl shadow-lg p-4 opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible transition-opacity duration-150">
-            <p className="text-xs text-gray-400 uppercase tracking-wide mb-3">By fund</p>
+            <p className="text-xs uppercase tracking-wide mb-3" style={{ color: '#898781' }}>By fund</p>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs text-gray-400 uppercase tracking-wide">
+                <tr className="text-xs uppercase tracking-wide" style={{ color: '#898781' }}>
                   <th className="text-left font-normal pb-2">Fund</th>
                   <th className="text-right font-normal pb-2">Invested</th>
                 </tr>
               </thead>
               <tbody>
                 {fundStatRows.map((r) => (
-                  <tr key={r.label} className="text-gray-900">
+                  <tr key={r.label} style={{ color: '#52514E' }}>
                     <td className="py-1 pr-3">{r.label}</td>
                     <td className="text-right py-1">{fmtUSDFull(r.invested)}</td>
                   </tr>
                 ))}
-                <tr className="border-t border-gray-200 font-semibold">
+                <tr className="border-t border-gray-200 font-semibold" style={{ color: '#52514E' }}>
                   <td className="pt-2 pr-3">Total</td>
                   <td className="text-right pt-2">{fmtUSDFull(totalInvested)}</td>
                 </tr>
@@ -281,13 +300,13 @@ export default function Home() {
 
         {/* Total Value */}
         <div className="border border-gray-200 rounded-xl p-5 relative group">
-          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Total Value</p>
-          <p className="text-2xl font-medium text-gray-900" title={fmtUSDFull(totalValue)}>{fmtUSDRoundM(totalValue)}</p>
+          <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#898781' }}>Total Value</p>
+          <p className="text-2xl font-medium" style={{ color: '#52514E' }} title={fmtUSDFull(totalValue)}>{fmtUSDRoundM(totalValue)}</p>
           <div className="absolute top-full left-0 mt-2 z-50 w-[32rem] bg-white border border-gray-200 rounded-xl shadow-lg p-4 opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible transition-opacity duration-150">
-            <p className="text-xs text-gray-400 uppercase tracking-wide mb-3">By fund</p>
+            <p className="text-xs uppercase tracking-wide mb-3" style={{ color: '#898781' }}>By fund</p>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs text-gray-400 uppercase tracking-wide">
+                <tr className="text-xs uppercase tracking-wide" style={{ color: '#898781' }}>
                   <th className="text-left font-normal pb-2">Fund</th>
                   <th className="text-right font-normal pb-2">Realized</th>
                   <th className="text-right font-normal pb-2">Residual (NAV)</th>
@@ -296,14 +315,14 @@ export default function Home() {
               </thead>
               <tbody>
                 {fundStatRows.map((r) => (
-                  <tr key={r.label} className="text-gray-900">
+                  <tr key={r.label} style={{ color: '#52514E' }}>
                     <td className="py-1 pr-3">{r.label}</td>
-                    <td className="text-right py-1 text-gray-500">{fmtUSDFull(r.realized)}</td>
-                    <td className="text-right py-1 text-gray-500">{fmtUSDFull(r.residual)}</td>
+                    <td className="text-right py-1" style={{ color: '#898781' }}>{fmtUSDFull(r.realized)}</td>
+                    <td className="text-right py-1" style={{ color: '#898781' }}>{fmtUSDFull(r.residual)}</td>
                     <td className="text-right py-1 font-medium">{fmtUSDFull(r.totalVal)}</td>
                   </tr>
                 ))}
-                <tr className="border-t border-gray-200 font-semibold">
+                <tr className="border-t border-gray-200 font-semibold" style={{ color: '#52514E' }}>
                   <td className="pt-2 pr-3">Total</td>
                   <td className="text-right pt-2">{fmtUSDFull(fundStatRows.reduce((s, r) => s + r.realized, 0))}</td>
                   <td className="text-right pt-2">{fmtUSDFull(fundStatRows.reduce((s, r) => s + r.residual, 0))}</td>
@@ -316,12 +335,12 @@ export default function Home() {
 
         {/* Portfolio MOIC */}
         <div className="border border-gray-200 rounded-xl p-5">
-          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Portfolio MOIC</p>
-          <p className="text-2xl font-medium text-gray-900">{fmtMOIC(portfolioMOIC)}</p>
+          <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#898781' }}>Portfolio MOIC</p>
+          <p className="text-2xl font-medium" style={{ color: '#52514E' }}>{fmtMOIC(portfolioMOIC)}</p>
         </div>
         <div className="border border-gray-200 rounded-xl p-5 relative group">
-          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Firm AUM</p>
-          <p className="text-2xl font-medium text-gray-900" title={fmtUSDFull(firmAUM)}>{fmtUSDRoundM(firmAUM)}</p>
+          <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#898781' }}>Firm AUM</p>
+          <p className="text-2xl font-medium" style={{ color: '#52514E' }} title={fmtUSDFull(firmAUM)}>{fmtUSDRoundM(firmAUM)}</p>
 
           {/* Hover breakdown — 7-column AUM table */}
           <div
@@ -333,12 +352,12 @@ export default function Home() {
               transition-opacity duration-150
             "
           >
-            <p className="text-xs text-gray-400 uppercase tracking-wide mb-3">
+            <p className="text-xs uppercase tracking-wide mb-3" style={{ color: '#898781' }}>
               AUM Breakdown
             </p>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs text-gray-400 uppercase tracking-wide">
+                <tr className="text-xs uppercase tracking-wide" style={{ color: '#898781' }}>
                   <th className="text-left font-normal pb-2">Fund</th>
                   <th className="text-right font-normal pb-2">Residual Value</th>
                   <th className="text-right font-normal pb-2">Uncalled Capital</th>
@@ -347,19 +366,19 @@ export default function Home() {
               </thead>
               <tbody>
                 {fundAUMBreakdown.map((row) => (
-                  <tr key={row.label} className="text-gray-900">
+                  <tr key={row.label} style={{ color: '#52514E' }}>
                     <td className="py-1 pr-3">{row.label}</td>
                     <td className="text-right py-1">{fmtUSDFull(row.residualValue)}</td>
-                    <td className="text-right py-1 text-gray-500">{row.uncalled > 0 ? fmtUSDFull(row.uncalled) : '—'}</td>
+                    <td className="text-right py-1" style={{ color: '#898781' }}>{row.uncalled > 0 ? fmtUSDFull(row.uncalled) : '—'}</td>
                     <td className="text-right py-1 font-medium">{fmtUSDFull(row.fundAUM)}</td>
                   </tr>
                 ))}
-                <tr className="border-t border-gray-200 font-semibold">
+                <tr className="border-t border-gray-200 font-semibold" style={{ color: '#52514E' }}>
                   <td className="pt-2 pr-3">Firm AUM</td>
                   <td className="text-right pt-2">
                     {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.residualValue, 0))}
                   </td>
-                  <td className="text-right pt-2 text-gray-500">
+                  <td className="text-right pt-2" style={{ color: '#898781' }}>
                     {fmtUSDFull(fundAUMBreakdown.reduce((s, f) => s + f.uncalled, 0))}
                   </td>
                   <td className="text-right pt-2">{fmtUSDFull(firmAUM)}</td>
@@ -376,25 +395,23 @@ export default function Home() {
           <button
             key={f}
             onClick={() => setFundFilter(f)}
-            className={`px-4 py-1.5 rounded-full text-sm border transition-colors ${
-              fundFilter === f
-                ? 'bg-gray-900 text-white border-gray-900'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
-            }`}
+            className="px-4 py-1.5 rounded-full text-sm border transition-colors"
+            style={fundFilter === f
+              ? { background: '#52514E', color: 'white', borderColor: '#52514E' }
+              : { background: 'white', color: '#52514E', borderColor: '#D5D3CE' }}
           >
             {f}
           </button>
         ))}
-        <div className="w-px h-6 bg-gray-200 mx-1" />
+        <div className="w-px h-6 mx-1" style={{ background: '#D5D3CE' }} />
         {['All', 'Core', 'Ecosystem'].map((c) => (
           <button
             key={c}
             onClick={() => setCatFilter(c)}
-            className={`px-4 py-1.5 rounded-full text-sm border transition-colors ${
-              catFilter === c
-                ? 'bg-gray-900 text-white border-gray-900'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
-            }`}
+            className="px-4 py-1.5 rounded-full text-sm border transition-colors"
+            style={catFilter === c
+              ? { background: '#52514E', color: 'white', borderColor: '#52514E' }
+              : { background: 'white', color: '#52514E', borderColor: '#D5D3CE' }}
           >
             {c}
           </button>
@@ -405,11 +422,10 @@ export default function Home() {
             <select
               value={coinvestorFilter}
               onChange={(e) => setCoinvestorFilter(e.target.value)}
-              className={`px-4 py-1.5 rounded-full text-sm border transition-colors cursor-pointer focus:outline-none ${
-                coinvestorFilter !== 'All'
-                  ? 'bg-gray-900 text-white border-gray-900'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
-              }`}
+              className="px-4 py-1.5 rounded-full text-sm border transition-colors cursor-pointer focus:outline-none"
+              style={coinvestorFilter !== 'All'
+                ? { background: '#52514E', color: 'white', borderColor: '#52514E' }
+                : { background: 'white', color: '#52514E', borderColor: '#D5D3CE' }}
             >
               <option value="All">Co-Investor</option>
               {allCoInvestors.map((name) => (
@@ -424,11 +440,10 @@ export default function Home() {
             <select
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
-              className={`px-4 py-1.5 rounded-full text-sm border transition-colors cursor-pointer focus:outline-none ${
-                locationFilter !== 'All'
-                  ? 'bg-gray-900 text-white border-gray-900'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
-              }`}
+              className="px-4 py-1.5 rounded-full text-sm border transition-colors cursor-pointer focus:outline-none"
+              style={locationFilter !== 'All'
+                ? { background: '#52514E', color: 'white', borderColor: '#52514E' }
+                : { background: 'white', color: '#52514E', borderColor: '#D5D3CE' }}
             >
               <option value="All">Location</option>
               {allCities.map((city) => (
@@ -512,9 +527,9 @@ export default function Home() {
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <h2 className="font-semibold text-gray-900 truncate">{company.name}</h2>
+                    <h2 className="font-semibold truncate" style={{ color: '#52514E' }}>{company.name}</h2>
                     {company.website && (
-                      <p className="text-xs text-gray-400 truncate">
+                      <p className="text-xs truncate" style={{ color: '#898781' }}>
                         {company.website.replace(/^https?:\/\//, '')}
                       </p>
                     )}
@@ -534,7 +549,7 @@ export default function Home() {
                     <span
                       key={f.label}
                       className="text-xs px-2 py-0.5 rounded-full font-medium"
-                      style={{ background: 'white', color: '#9A7B2E', border: '0.5px solid #EDD97A' }}
+                      style={{ background: 'white', color: '#9A7B2F', border: '0.5px solid #EDD97A' }}
                     >
                       {f.label}
                     </span>
@@ -542,7 +557,7 @@ export default function Home() {
                   {company.category && (
                     <span
                       className="text-xs px-2 py-0.5 rounded-full font-medium"
-                      style={{ background: 'white', color: '#9A7B2E', border: '0.5px solid #EDD97A' }}
+                      style={{ background: 'white', color: '#9A7B2F', border: '0.5px solid #EDD97A' }}
                     >
                       {company.category}
                     </span>
@@ -552,27 +567,27 @@ export default function Home() {
                 {/* Company-level summary stats */}
                 <div className="grid grid-cols-5 gap-2">
                   <div>
-                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Invested</p>
-                    <p className="text-sm font-medium" style={{ color: '#9A7B2E' }}>{fmtUSDRoundM(companyInvested)}</p>
+                    <p className="text-xs" style={{ color: '#898781' }}>Invested</p>
+                    <p className="text-sm font-medium" style={{ color: '#9A7B2F' }}>{fmtUSDRoundM(companyInvested)}</p>
                   </div>
                   <div>
-                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Ownership</p>
-                    <p className="text-sm font-medium" style={{ color: '#9A7B2E' }}>{fmtPct(companyOwnership)}</p>
+                    <p className="text-xs" style={{ color: '#898781' }}>Ownership</p>
+                    <p className="text-sm font-medium" style={{ color: '#9A7B2F' }}>{fmtPct(companyOwnership)}</p>
                   </div>
                   <div>
-                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>MOIC</p>
-                    <p className="text-sm font-medium" style={{ color: '#9A7B2E' }}>{fmtMOIC(companyMOIC)}</p>
+                    <p className="text-xs" style={{ color: '#898781' }}>MOIC</p>
+                    <p className="text-sm font-medium" style={{ color: '#9A7B2F' }}>{fmtMOIC(companyMOIC)}</p>
                   </div>
                   <div>
-                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>NAV</p>
-                    <p className="text-sm font-semibold" style={{ color: '#9A7B2E' }}>{fmtUSDRoundM(companyNAV)}</p>
+                    <p className="text-xs" style={{ color: '#898781' }}>NAV</p>
+                    <p className="text-sm font-semibold" style={{ color: '#9A7B2F' }}>{fmtUSDRoundM(companyNAV)}</p>
                   </div>
                   <div>
-                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Stage</p>
+                    <p className="text-xs" style={{ color: '#898781' }}>Stage</p>
                     {company.currentStage ? (
-                      <p className="text-sm font-medium" style={{ color: '#9A7B2E' }}>{company.currentStage}</p>
+                      <p className="text-sm font-medium" style={{ color: '#9A7B2F' }}>{company.currentStage}</p>
                     ) : (
-                      <p className="text-sm" style={{ color: 'rgba(154,123,46,0.3)' }}>—</p>
+                      <p className="text-sm" style={{ color: 'rgba(137,135,129,0.4)' }}>—</p>
                     )}
                   </div>
                 </div>
@@ -586,7 +601,7 @@ export default function Home() {
                     toggleExpand(company.name);
                   }}
                   className="text-xs text-left"
-                  style={{ color: 'rgba(154,123,46,0.55)' }}
+                  style={{ color: '#898781' }}
                 >
                   {isOpen ? '▲ Hide' : '▼ Show'} fund breakdown
                 </button>
@@ -599,7 +614,7 @@ export default function Home() {
                       return (
                         <div key={f.label} className="rounded-lg p-3" style={{ background: 'white', border: '0.5px solid #EDD97A' }}>
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-semibold" style={{ color: '#9A7B2E' }}>{f.label}</span>
+                            <span className="text-xs font-semibold" style={{ color: '#9A7B2F' }}>{f.label}</span>
                             {safe && (
                               <span className="text-xs px-1.5 py-0.5 rounded bg-blue-50 text-blue-500 font-medium">
                                 SAFE
@@ -608,16 +623,16 @@ export default function Home() {
                           </div>
                           <div className="grid grid-cols-3 gap-2">
                             <div>
-                              <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Invested</p>
-                              <p className="text-xs font-medium" style={{ color: '#9A7B2E' }}>{fmtUSDRoundM(f.investment)}</p>
+                              <p className="text-xs" style={{ color: '#898781' }}>Invested</p>
+                              <p className="text-xs font-medium" style={{ color: '#9A7B2F' }}>{fmtUSDRoundM(f.investment)}</p>
                             </div>
                             <div>
-                              <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Ownership</p>
-                              <p className="text-xs font-medium" style={{ color: '#9A7B2E' }}>{fmtPct(f.ownership)}</p>
+                              <p className="text-xs" style={{ color: '#898781' }}>Ownership</p>
+                              <p className="text-xs font-medium" style={{ color: '#9A7B2F' }}>{fmtPct(f.ownership)}</p>
                             </div>
                             <div>
-                              <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>MOIC</p>
-                              <p className="text-xs font-medium" style={{ color: '#9A7B2E' }}>{fmtMOIC(f.moic)}</p>
+                              <p className="text-xs" style={{ color: '#898781' }}>MOIC</p>
+                              <p className="text-xs font-medium" style={{ color: '#9A7B2F' }}>{fmtMOIC(f.moic)}</p>
                             </div>
                           </div>
                         </div>
