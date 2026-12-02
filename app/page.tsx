@@ -62,6 +62,7 @@ export default function Home() {
   const [fundFilter, setFundFilter]         = useState('All');
   const [catFilter, setCatFilter]           = useState('All');
   const [coinvestorFilter, setCoinvestorFilter] = useState('All');
+  const [locationFilter, setLocationFilter]     = useState('All');
   const [expanded, setExpanded]             = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -113,6 +114,26 @@ export default function Home() {
     if (fundFilter === 'ACES 1')     return c.aces1ResidualValue;
     return c.ac1ResidualValue + c.ac2ResidualValue + c.ac3ResidualValue + c.catalystResidualValue + c.aces0ResidualValue + c.aces1ResidualValue;
   };
+
+  // Extract city from address — handles "123 Main St, San Francisco, CA" and "San Francisco, CA"
+  const extractCity = (address: string): string => {
+    if (!address) return '';
+    const parts = address.split(',').map((s) => s.trim());
+    // If first part has digits it's a street address; city is second part
+    if (/\d/.test(parts[0]) && parts[1]) return parts[1].trim();
+    return parts[0].trim();
+  };
+
+  // Collect unique cities from company addresses
+  const allCities = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of companies) {
+      if (!c.address) continue;
+      const city = extractCity(c.address);
+      if (city) set.add(city);
+    }
+    return Array.from(set).sort();
+  }, [companies]);
 
   // Collect all unique investors (leads + co-investors) across every company's tranches
   const allCoInvestors = useMemo(() => {
@@ -169,98 +190,135 @@ export default function Home() {
           splitNames(t.leadInvestor).includes(coinvestorFilter) ||
           splitNames(t.notableCoInvestors).includes(coinvestorFilter)
         );
-      return fundOk && catOk && coinvestorOk;
+      const locationOk =
+        locationFilter === 'All' ||
+        extractCity(c.address || '') === locationFilter;
+      return fundOk && catOk && coinvestorOk && locationOk;
     })
     .sort((a, b) => navUnderFilter(b) - navUnderFilter(a));
 
   // ── Portfolio stats ───────────────────────────────────────────────────────
-  let totalInvested = 0;
-  let totalValue    = 0;
-  for (const c of filtered) {
-    if ((fundFilter === 'All' || fundFilter === 'AC1') && c.ac1Investment) {
-      totalInvested += c.ac1Investment;
-      totalValue    += c.ac1CurrentValue;
-    }
-    if ((fundFilter === 'All' || fundFilter === 'AC2') && c.ac2Investment) {
-      totalInvested += c.ac2Investment;
-      totalValue    += c.ac2CurrentValue;
-    }
-    if ((fundFilter === 'All' || fundFilter === 'AC3') && c.ac3Investment) {
-      totalInvested += c.ac3Investment;
-      totalValue    += c.ac3CurrentValue;
-    }
-    if ((fundFilter === 'All' || fundFilter === 'Catalyst 0') && c.catalystInvestment) {
-      totalInvested += c.catalystInvestment;
-      totalValue    += c.catalystCurrentValue;
-    }
-    if ((fundFilter === 'All' || fundFilter === 'ACES 0') && c.aces0Investment) {
-      totalInvested += c.aces0Investment;
-      totalValue    += c.aces0CurrentValue;
-    }
-    if ((fundFilter === 'All' || fundFilter === 'ACES 1') && c.aces1Investment) {
-      totalInvested += c.aces1Investment;
-      totalValue    += c.aces1CurrentValue;
-    }
-  }
+  const fundKeys = [
+    { key: 'AC1',        inv: 'ac1Investment',       val: 'ac1CurrentValue',       res: 'ac1ResidualValue'       },
+    { key: 'AC2',        inv: 'ac2Investment',       val: 'ac2CurrentValue',       res: 'ac2ResidualValue'       },
+    { key: 'AC3',        inv: 'ac3Investment',       val: 'ac3CurrentValue',       res: 'ac3ResidualValue'       },
+    { key: 'Catalyst 0', inv: 'catalystInvestment',  val: 'catalystCurrentValue',  res: 'catalystResidualValue'  },
+    { key: 'ACES 0',     inv: 'aces0Investment',     val: 'aces0CurrentValue',     res: 'aces0ResidualValue'     },
+    { key: 'ACES 1',     inv: 'aces1Investment',     val: 'aces1CurrentValue',     res: 'aces1ResidualValue'     },
+  ] as const;
+
+  const fundStatRows = fundKeys
+    .filter(({ key }) => fundFilter === 'All' || fundFilter === key)
+    .map(({ key, inv, val, res }) => {
+      let invested = 0, totalVal = 0, residual = 0;
+      for (const c of filtered) {
+        invested  += (c as never)[inv]  as number;
+        totalVal  += (c as never)[val]  as number;
+        residual  += (c as never)[res]  as number;
+      }
+      const realized = totalVal - residual;
+      return { label: key, invested, realized, residual, totalVal };
+    })
+    .filter((r) => r.invested > 0 || r.totalVal > 0);
+
+  const totalInvested = fundStatRows.reduce((s, r) => s + r.invested, 0);
+  const totalValue    = fundStatRows.reduce((s, r) => s + r.totalVal, 0);
   const portfolioMOIC = totalInvested > 0 ? totalValue / totalInvested : 0;
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
+      <div className="min-h-screen flex items-center justify-center">
         <p className="text-gray-400 text-lg">Loading portfolio…</p>
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-white px-8 py-10 max-w-7xl mx-auto">
+    <main className="min-h-screen px-8 py-10 max-w-7xl mx-auto">
 
       {/* ── Header ── */}
       <div className="mb-8">
-        <div className="flex items-start justify-between">
-          <Image
-            src="/logos/also-capital.png"
-            alt="Also Capital"
-            width={160}
-            height={40}
-            className="object-contain mb-3"
-          />
-          <Link
-            href="/map"
-            className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-amber-600 transition-colors mt-1"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-              <path fillRule="evenodd" d="M8.157 2.175a1.5 1.5 0 0 0-1.147 0l-4.084 1.69A1.5 1.5 0 0 0 2 5.251v10.877a1.5 1.5 0 0 0 2.074 1.386l3.51-1.452 4.26 1.763a1.5 1.5 0 0 0 1.146 0l4.083-1.69A1.5 1.5 0 0 0 18 14.748V3.873a1.5 1.5 0 0 0-2.073-1.386l-3.51 1.452-4.26-1.763ZM7.58 5a.75.75 0 0 1 .75.75v6.5a.75.75 0 0 1-1.5 0v-6.5A.75.75 0 0 1 7.58 5Zm5.59 1.75a.75.75 0 0 0-1.5 0v6.5a.75.75 0 0 0 1.5 0v-6.5Z" clipRule="evenodd" />
-            </svg>
-            Map view
-          </Link>
-        </div>
-        <h1
-          className="text-4xl font-semibold text-gray-900"
-          style={{ fontFamily: 'var(--font-eb-garamond)' }}
-        >
-          Portfolio Dashboard
-        </h1>
-        <p className="text-gray-400 text-sm mt-1">{filtered.length} companies</p>
+        <Image
+          src="/logos/ac-logo.png"
+          alt="Also Capital"
+          width={52}
+          height={52}
+          className="object-contain mb-4"
+        />
+        <p className="text-gray-400 text-sm">{filtered.length} companies</p>
       </div>
 
       {/* ── Portfolio Stats ── */}
       <div className="grid grid-cols-4 gap-4 mb-10">
-        {[
-          { label: 'Total Invested', rounded: fmtUSDRoundM(totalInvested), full: fmtUSDFull(totalInvested) },
-          { label: 'Total Value',    rounded: fmtUSDRoundM(totalValue),    full: fmtUSDFull(totalValue)    },
-          { label: 'Portfolio MOIC', rounded: fmtMOIC(portfolioMOIC),      full: null                      },
-        ].map((stat) => (
-          <div key={stat.label} className="border border-gray-200 rounded-xl p-5">
-            <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">{stat.label}</p>
-            <p
-              className="text-2xl font-medium text-gray-900"
-              title={stat.full ?? undefined}
-            >
-              {stat.rounded}
-            </p>
+        {/* Total Invested */}
+        <div className="border border-gray-200 rounded-xl p-5 relative group">
+          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Total Invested</p>
+          <p className="text-2xl font-medium text-gray-900" title={fmtUSDFull(totalInvested)}>{fmtUSDRoundM(totalInvested)}</p>
+          <div className="absolute top-full left-0 mt-2 z-50 w-72 bg-white border border-gray-200 rounded-xl shadow-lg p-4 opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible transition-opacity duration-150">
+            <p className="text-xs text-gray-400 uppercase tracking-wide mb-3">By fund</p>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-xs text-gray-400 uppercase tracking-wide">
+                  <th className="text-left font-normal pb-2">Fund</th>
+                  <th className="text-right font-normal pb-2">Invested</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fundStatRows.map((r) => (
+                  <tr key={r.label} className="text-gray-900">
+                    <td className="py-1 pr-3">{r.label}</td>
+                    <td className="text-right py-1">{fmtUSDFull(r.invested)}</td>
+                  </tr>
+                ))}
+                <tr className="border-t border-gray-200 font-semibold">
+                  <td className="pt-2 pr-3">Total</td>
+                  <td className="text-right pt-2">{fmtUSDFull(totalInvested)}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        ))}
+        </div>
+
+        {/* Total Value */}
+        <div className="border border-gray-200 rounded-xl p-5 relative group">
+          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Total Value</p>
+          <p className="text-2xl font-medium text-gray-900" title={fmtUSDFull(totalValue)}>{fmtUSDRoundM(totalValue)}</p>
+          <div className="absolute top-full left-0 mt-2 z-50 w-[32rem] bg-white border border-gray-200 rounded-xl shadow-lg p-4 opacity-0 invisible pointer-events-none group-hover:opacity-100 group-hover:visible transition-opacity duration-150">
+            <p className="text-xs text-gray-400 uppercase tracking-wide mb-3">By fund</p>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-xs text-gray-400 uppercase tracking-wide">
+                  <th className="text-left font-normal pb-2">Fund</th>
+                  <th className="text-right font-normal pb-2">Realized</th>
+                  <th className="text-right font-normal pb-2">Residual (NAV)</th>
+                  <th className="text-right font-normal pb-2">Total Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fundStatRows.map((r) => (
+                  <tr key={r.label} className="text-gray-900">
+                    <td className="py-1 pr-3">{r.label}</td>
+                    <td className="text-right py-1 text-gray-500">{fmtUSDFull(r.realized)}</td>
+                    <td className="text-right py-1 text-gray-500">{fmtUSDFull(r.residual)}</td>
+                    <td className="text-right py-1 font-medium">{fmtUSDFull(r.totalVal)}</td>
+                  </tr>
+                ))}
+                <tr className="border-t border-gray-200 font-semibold">
+                  <td className="pt-2 pr-3">Total</td>
+                  <td className="text-right pt-2">{fmtUSDFull(fundStatRows.reduce((s, r) => s + r.realized, 0))}</td>
+                  <td className="text-right pt-2">{fmtUSDFull(fundStatRows.reduce((s, r) => s + r.residual, 0))}</td>
+                  <td className="text-right pt-2">{fmtUSDFull(totalValue)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Portfolio MOIC */}
+        <div className="border border-gray-200 rounded-xl p-5">
+          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Portfolio MOIC</p>
+          <p className="text-2xl font-medium text-gray-900">{fmtMOIC(portfolioMOIC)}</p>
+        </div>
         <div className="border border-gray-200 rounded-xl p-5 relative group">
           <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Firm AUM</p>
           <p className="text-2xl font-medium text-gray-900" title={fmtUSDFull(firmAUM)}>{fmtUSDRoundM(firmAUM)}</p>
@@ -360,6 +418,25 @@ export default function Home() {
             </select>
           </>
         )}
+        {allCities.length > 0 && (
+          <>
+            <div className="w-px h-6 bg-gray-200 mx-1" />
+            <select
+              value={locationFilter}
+              onChange={(e) => setLocationFilter(e.target.value)}
+              className={`px-4 py-1.5 rounded-full text-sm border transition-colors cursor-pointer focus:outline-none ${
+                locationFilter !== 'All'
+                  ? 'bg-gray-900 text-white border-gray-900'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+              }`}
+            >
+              <option value="All">Location</option>
+              {allCities.map((city) => (
+                <option key={city} value={city}>{city}</option>
+              ))}
+            </select>
+          </>
+        )}
       </div>
 
       {/* ── Company Grid ── */}
@@ -393,7 +470,8 @@ export default function Home() {
           return (
             <div
               key={company.name}
-              className="border border-gray-200 rounded-xl hover:border-yellow-500 hover:bg-[#fffef5] transition-all duration-150 flex flex-col"
+              className="rounded-xl transition-all duration-150 flex flex-col"
+              style={{ background: '#FAF3E0', border: '0.5px solid #EDD97A' }}
             >
               {/* Clickable area → company detail page */}
               <Link
@@ -408,7 +486,8 @@ export default function Home() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="w-10 h-10 rounded-lg border border-gray-100 bg-gray-50 flex items-center justify-center flex-shrink-0 overflow-hidden hover:border-amber-300 transition-colors"
+                      className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden transition-colors"
+                      style={{ background: 'white', border: '0.5px solid #EDD97A' }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -419,7 +498,10 @@ export default function Home() {
                       />
                     </a>
                   ) : (
-                    <div className="w-10 h-10 rounded-lg border border-gray-100 bg-gray-50 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    <div
+                      className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden"
+                      style={{ background: 'white', border: '0.5px solid #EDD97A' }}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={`/api/logos/${slug}`}
@@ -449,12 +531,19 @@ export default function Home() {
                 {/* Tags */}
                 <div className="flex gap-1.5 flex-wrap mb-4">
                   {funds.map((f) => (
-                    <span key={f.label} className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                    <span
+                      key={f.label}
+                      className="text-xs px-2 py-0.5 rounded-full font-medium"
+                      style={{ background: 'white', color: '#9A7B2E', border: '0.5px solid #EDD97A' }}
+                    >
                       {f.label}
                     </span>
                   ))}
                   {company.category && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-50 text-amber-700">
+                    <span
+                      className="text-xs px-2 py-0.5 rounded-full font-medium"
+                      style={{ background: 'white', color: '#9A7B2E', border: '0.5px solid #EDD97A' }}
+                    >
                       {company.category}
                     </span>
                   )}
@@ -463,27 +552,27 @@ export default function Home() {
                 {/* Company-level summary stats */}
                 <div className="grid grid-cols-5 gap-2">
                   <div>
-                    <p className="text-xs text-gray-400">Invested</p>
-                    <p className="text-sm font-medium text-gray-800">{fmtUSDRoundM(companyInvested)}</p>
+                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Invested</p>
+                    <p className="text-sm font-medium" style={{ color: '#9A7B2E' }}>{fmtUSDRoundM(companyInvested)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400">Ownership</p>
-                    <p className="text-sm font-medium text-gray-800">{fmtPct(companyOwnership)}</p>
+                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Ownership</p>
+                    <p className="text-sm font-medium" style={{ color: '#9A7B2E' }}>{fmtPct(companyOwnership)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400">MOIC</p>
-                    <p className="text-sm font-medium text-gray-800">{fmtMOIC(companyMOIC)}</p>
+                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>MOIC</p>
+                    <p className="text-sm font-medium" style={{ color: '#9A7B2E' }}>{fmtMOIC(companyMOIC)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400">NAV</p>
-                    <p className="text-sm font-medium text-gray-800">{fmtUSDRoundM(companyNAV)}</p>
+                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>NAV</p>
+                    <p className="text-sm font-semibold" style={{ color: '#9A7B2E' }}>{fmtUSDRoundM(companyNAV)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400">Current Stage</p>
+                    <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Stage</p>
                     {company.currentStage ? (
-                      <p className="text-sm font-medium text-gray-800">{company.currentStage}</p>
+                      <p className="text-sm font-medium" style={{ color: '#9A7B2E' }}>{company.currentStage}</p>
                     ) : (
-                      <p className="text-sm text-gray-300">—</p>
+                      <p className="text-sm" style={{ color: 'rgba(154,123,46,0.3)' }}>—</p>
                     )}
                   </div>
                 </div>
@@ -496,7 +585,8 @@ export default function Home() {
                     e.preventDefault();
                     toggleExpand(company.name);
                   }}
-                  className="text-xs text-gray-400 hover:text-gray-600 text-left"
+                  className="text-xs text-left"
+                  style={{ color: 'rgba(154,123,46,0.55)' }}
                 >
                   {isOpen ? '▲ Hide' : '▼ Show'} fund breakdown
                 </button>
@@ -507,9 +597,9 @@ export default function Home() {
                       const safe = isSafe(f.shares, f.safeCap);
 
                       return (
-                        <div key={f.label} className="bg-gray-50 rounded-lg p-3">
+                        <div key={f.label} className="rounded-lg p-3" style={{ background: 'white', border: '0.5px solid #EDD97A' }}>
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-semibold text-gray-700">{f.label}</span>
+                            <span className="text-xs font-semibold" style={{ color: '#9A7B2E' }}>{f.label}</span>
                             {safe && (
                               <span className="text-xs px-1.5 py-0.5 rounded bg-blue-50 text-blue-500 font-medium">
                                 SAFE
@@ -518,16 +608,16 @@ export default function Home() {
                           </div>
                           <div className="grid grid-cols-3 gap-2">
                             <div>
-                              <p className="text-xs text-gray-400">Invested</p>
-                              <p className="text-xs font-medium text-gray-700">{fmtUSDRoundM(f.investment)}</p>
+                              <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Invested</p>
+                              <p className="text-xs font-medium" style={{ color: '#9A7B2E' }}>{fmtUSDRoundM(f.investment)}</p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-400">Ownership</p>
-                              <p className="text-xs font-medium text-gray-700">{fmtPct(f.ownership)}</p>
+                              <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>Ownership</p>
+                              <p className="text-xs font-medium" style={{ color: '#9A7B2E' }}>{fmtPct(f.ownership)}</p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-400">MOIC</p>
-                              <p className="text-xs font-medium text-gray-700">{fmtMOIC(f.moic)}</p>
+                              <p className="text-xs" style={{ color: 'rgba(154,123,46,0.65)' }}>MOIC</p>
+                              <p className="text-xs font-medium" style={{ color: '#9A7B2E' }}>{fmtMOIC(f.moic)}</p>
                             </div>
                           </div>
                         </div>

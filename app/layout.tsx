@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { EB_Garamond } from 'next/font/google';
+import { DM_Sans } from 'next/font/google';
 import "./globals.css";
 
-const garamond = EB_Garamond({ subsets: ['latin'] });
+const dmSans = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '600'] });
 
 export const metadata: Metadata = {
-  title: "Portfolio Dashboard",
+  title: "AlsOS",
   description: "Also Capital Portfolio Dashboard",
 };
 
@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={garamond.className}>
+    <html lang="en" className={dmSans.className}>
       <body>{children}</body>
     </html>
   );

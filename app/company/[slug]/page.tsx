@@ -1015,7 +1015,7 @@ export default function CompanyPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
+      <div className="min-h-screen flex items-center justify-center">
         <p className="text-gray-400 text-lg">Loading…</p>
       </div>
     );
@@ -1023,7 +1023,7 @@ export default function CompanyPage() {
 
   if (!company) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-white gap-4">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
         <p className="text-gray-400 text-lg">Company not found.</p>
         <Link href="/" className="text-sm text-amber-600 hover:text-amber-700 hover:underline">
           ← Back to portfolio
@@ -1052,7 +1052,7 @@ export default function CompanyPage() {
   const companyMOIC = companyInvested > 0 ? companyValue / companyInvested : 0;
 
   return (
-    <main className="min-h-screen bg-white px-8 py-10 max-w-4xl mx-auto">
+    <main className="min-h-screen px-8 py-10 max-w-4xl mx-auto">
 
       {/* ── Back link ── */}
       <Link
@@ -1079,7 +1079,6 @@ export default function CompanyPage() {
         <div className="min-w-0 flex-1">
           <h1
             className="text-3xl font-semibold text-gray-900"
-            style={{ fontFamily: 'var(--font-eb-garamond)' }}
           >
             {company.name}
           </h1>
@@ -1160,7 +1159,7 @@ export default function CompanyPage() {
               const safe = isSafe(f.shares, f.safeCap);
 
               return (
-                <div key={f.label} className="bg-gray-50 rounded-lg p-4">
+                <div key={f.label} className="rounded-lg p-4" style={{ background: 'var(--ac-yellow)', border: '0.5px solid var(--ac-yellow-border)' }}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold text-gray-700">{f.label}</span>
                     {safe && (
@@ -1252,7 +1251,6 @@ export default function CompanyPage() {
         <div className="mb-8">
           <h2
             className="text-xl font-semibold text-gray-900 mb-4"
-            style={{ fontFamily: 'var(--font-eb-garamond)' }}
           >
             Founding Team
           </h2>
@@ -1291,7 +1289,6 @@ export default function CompanyPage() {
       <div className="mb-8">
         <h2
           className="text-xl font-semibold text-gray-900 mb-4"
-          style={{ fontFamily: 'var(--font-eb-garamond)' }}
         >
           Investment Materials
         </h2>

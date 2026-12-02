@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #FDFBF7;
   --foreground: #171717;
+  --ac-yellow: #FAF3E0;
+  --ac-yellow-border: #EDD97A;
+  --ac-yellow-dark: #9A7B2E;
 }
 
 @theme inline {
@@ -10,15 +13,7 @@
   --color-foreground: var(--foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: inherit;
 }
