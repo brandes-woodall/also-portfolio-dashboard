@@ -176,7 +176,7 @@ function EmailSection({ slug }: { slug: string }) {
 
   const EmailRow = ({ email, index }: { email: Email; index: number }) => (
     <div
-      className="flex items-center rounded-lg bg-gray-50 hover:bg-gray-50 border border-transparent hover:border-gray-300 transition-colors group"
+      className="flex items-center rounded-lg border transition-colors group" style={{ background: "rgba(250,243,224,0.5)", borderColor: "#D5D3CE" }}
       onMouseEnter={() => setHoveredId(email.id)}
       onMouseLeave={() => setHoveredId(null)}
     >
@@ -607,7 +607,7 @@ function MediaSection({ slug }: { slug: string }) {
         ) : (
           <div className="space-y-1.5">
             {visible.map((item) => (
-              <div key={item.id} className="rounded-lg bg-gray-50 group overflow-hidden border border-transparent hover:border-gray-300 transition-colors">
+              <div key={item.id} className="rounded-lg group overflow-hidden border transition-colors" style={{ background: "rgba(250,243,224,0.5)", borderColor: "#D5D3CE" }}>
                 {item.type === 'image' ? (
                   <div className="flex items-center gap-2.5 p-2.5">
                     <button
@@ -888,7 +888,7 @@ function PressSection({ slug }: { slug: string }) {
           visibleLinks.map((link) => (
             <div
               key={link.id}
-              className="rounded-lg bg-gray-50 group overflow-hidden border border-transparent hover:border-gray-300 transition-colors"
+              className="rounded-lg group overflow-hidden border transition-colors" style={{ background: "rgba(250,243,224,0.5)", borderColor: "#D5D3CE" }}
             >
               <div className="flex items-start gap-2.5 p-2.5">
                 <a
@@ -1220,12 +1220,10 @@ export default function CompanyPage() {
                                   <span className="text-gray-400">Invested </span>
                                   <span className="text-gray-700 font-medium">{fmtUSDRoundM(t.amount)}</span>
                                 </div>
-                                {t.residualValue > 0 && (
-                                  <div>
-                                    <span className="text-gray-400">NAV </span>
-                                    <span className="text-gray-700 font-medium">{fmtUSDRoundM(t.residualValue)}</span>
-                                  </div>
-                                )}
+                                <div>
+                                  <span className="text-gray-400">NAV </span>
+                                  <span className="text-gray-700 font-medium">{fmtUSDRoundM(t.residualValue)}</span>
+                                </div>
                                 {t.postMoneyCap > 0 && (
                                   <div>
                                     <span className="text-gray-400">Post-Money Valuation </span>
@@ -1286,24 +1284,15 @@ export default function CompanyPage() {
       )}
 
       {/* ── Investment Materials (Box folders) ── */}
-      <div className="mb-8 rounded-xl p-5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
-        <h2 className="text-xl font-semibold mb-4" style={{ color: '#52514E' }}>
-          Investment Materials
-        </h2>
+      <div className="mb-8">
         <InvestmentMaterials slug={slug} />
       </div>
 
       {/* ── Press, Emails, Media ── */}
       <div className="space-y-8">
-        <div className="rounded-xl p-5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
-          <PressSection slug={slug} />
-        </div>
-        <div className="rounded-xl p-5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
-          <EmailSection slug={slug} />
-        </div>
-        <div className="rounded-xl p-5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
-          <MediaSection slug={slug} />
-        </div>
+        <PressSection slug={slug} />
+        <EmailSection slug={slug} />
+        <MediaSection slug={slug} />
       </div>
     </main>
   );
