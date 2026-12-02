@@ -555,7 +555,7 @@ export default function Home() {
                     <span
                       key={f.label}
                       className="text-xs px-2 py-0.5 rounded-full font-medium"
-                      style={{ background: 'white', color: '#9A7B2F', border: '0.5px solid #EDD97A' }}
+                      style={{ background: 'white', color: '#9A7B2F', border: '0.5px solid #D5D3CE' }}
                     >
                       {f.label}
                     </span>
@@ -563,7 +563,7 @@ export default function Home() {
                   {company.category && (
                     <span
                       className="text-xs px-2 py-0.5 rounded-full font-medium"
-                      style={{ background: 'white', color: '#9A7B2F', border: '0.5px solid #EDD97A' }}
+                      style={{ background: 'white', color: '#9A7B2F', border: '0.5px solid #D5D3CE' }}
                     >
                       {company.category}
                     </span>
