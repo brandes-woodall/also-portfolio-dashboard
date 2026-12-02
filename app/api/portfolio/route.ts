@@ -330,6 +330,7 @@ function aggregateTranches(tranches: Tranche[]): FundSummary {
       shares: t.sharesOwned,
       currentPrice: t.currentPrice,
       value: t.totalValue,
+      residualValue: t.residualValue,
       moic: t.moic,
       vehicleName: t.vehicleName,
       stage: t.stage,

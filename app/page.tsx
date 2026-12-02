@@ -366,6 +366,8 @@ export default function Home() {
           const companyValue     = funds.reduce((s, f) => s + f.value, 0);
           const companyOwnership = funds.reduce((s, f) => s + f.ownership, 0);
           const companyMOIC = companyInvested > 0 ? companyValue / companyInvested : 0;
+          const companyNAV = company.ac1ResidualValue + company.ac2ResidualValue + company.ac3ResidualValue +
+            company.catalystResidualValue + company.aces0ResidualValue + company.aces1ResidualValue;
 
           // Collect unique lead investors across all tranches for this company
           const leadNames = Array.from(new Set(
@@ -444,10 +446,14 @@ export default function Home() {
                 </div>
 
                 {/* Company-level summary stats */}
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-5 gap-2">
                   <div>
                     <p className="text-xs text-gray-400">Invested</p>
                     <p className="text-sm font-medium text-gray-800">{fmtUSD(companyInvested)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400">NAV</p>
+                    <p className="text-sm font-medium text-gray-800">{fmtUSD(companyNAV)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-400">Ownership</p>

@@ -8,7 +8,8 @@ export interface TrancheDetail {
   postMoneyCap: number;
   shares: number;
   currentPrice: number;
-  value: number;
+  value: number;       // Total Value (realized + unrealized)
+  residualValue: number; // NAV (unrealized only)
   moic: number;
   vehicleName: string;
   stage: string;

@@ -1037,16 +1037,17 @@ export default function CompanyPage() {
   const emails    = company.emails.split(',').map((s) => s.trim()).filter(Boolean);
 
   const funds = [
-    { label: 'AC1',      investment: company.ac1Investment,      value: company.ac1CurrentValue,      moic: company.ac1MOIC,      ownership: company.ac1Ownership,      shares: company.ac1Shares,      safeCap: company.ac1SafeCap,      tranches: company.ac1Tranches || []      },
-    { label: 'AC2',      investment: company.ac2Investment,      value: company.ac2CurrentValue,      moic: company.ac2MOIC,      ownership: company.ac2Ownership,      shares: company.ac2Shares,      safeCap: company.ac2SafeCap,      tranches: company.ac2Tranches || []      },
-    { label: 'AC3',      investment: company.ac3Investment,      value: company.ac3CurrentValue,      moic: company.ac3MOIC,      ownership: company.ac3Ownership,      shares: company.ac3Shares,      safeCap: company.ac3SafeCap,      tranches: company.ac3Tranches || []      },
-    { label: 'Catalyst 0', investment: company.catalystInvestment, value: company.catalystCurrentValue, moic: company.catalystMOIC, ownership: company.catalystOwnership, shares: company.catalystShares, safeCap: company.catalystSafeCap, tranches: company.catalystTranches || [] },
-    { label: 'ACES 0',  investment: company.aces0Investment,    value: company.aces0CurrentValue,    moic: company.aces0MOIC,    ownership: company.aces0Ownership,    shares: company.aces0Shares,    safeCap: company.aces0SafeCap,    tranches: company.aces0Tranches || []    },
-    { label: 'ACES 1',  investment: company.aces1Investment,    value: company.aces1CurrentValue,    moic: company.aces1MOIC,    ownership: company.aces1Ownership,    shares: company.aces1Shares,    safeCap: company.aces1SafeCap,    tranches: company.aces1Tranches || []    },
+    { label: 'AC1',      investment: company.ac1Investment,      value: company.ac1CurrentValue,      residualValue: company.ac1ResidualValue,      moic: company.ac1MOIC,      ownership: company.ac1Ownership,      shares: company.ac1Shares,      safeCap: company.ac1SafeCap,      tranches: company.ac1Tranches || []      },
+    { label: 'AC2',      investment: company.ac2Investment,      value: company.ac2CurrentValue,      residualValue: company.ac2ResidualValue,      moic: company.ac2MOIC,      ownership: company.ac2Ownership,      shares: company.ac2Shares,      safeCap: company.ac2SafeCap,      tranches: company.ac2Tranches || []      },
+    { label: 'AC3',      investment: company.ac3Investment,      value: company.ac3CurrentValue,      residualValue: company.ac3ResidualValue,      moic: company.ac3MOIC,      ownership: company.ac3Ownership,      shares: company.ac3Shares,      safeCap: company.ac3SafeCap,      tranches: company.ac3Tranches || []      },
+    { label: 'Catalyst 0', investment: company.catalystInvestment, value: company.catalystCurrentValue, residualValue: company.catalystResidualValue, moic: company.catalystMOIC, ownership: company.catalystOwnership, shares: company.catalystShares, safeCap: company.catalystSafeCap, tranches: company.catalystTranches || [] },
+    { label: 'ACES 0',  investment: company.aces0Investment,    value: company.aces0CurrentValue,    residualValue: company.aces0ResidualValue,    moic: company.aces0MOIC,    ownership: company.aces0Ownership,    shares: company.aces0Shares,    safeCap: company.aces0SafeCap,    tranches: company.aces0Tranches || []    },
+    { label: 'ACES 1',  investment: company.aces1Investment,    value: company.aces1CurrentValue,    residualValue: company.aces1ResidualValue,    moic: company.aces1MOIC,    ownership: company.aces1Ownership,    shares: company.aces1Shares,    safeCap: company.aces1SafeCap,    tranches: company.aces1Tranches || []    },
   ].filter((f) => f.investment > 0);
 
   const companyInvested  = funds.reduce((s, f) => s + f.investment, 0);
   const companyValue     = funds.reduce((s, f) => s + f.value, 0);
+  const companyNAV       = funds.reduce((s, f) => s + f.residualValue, 0);
   const companyOwnership = funds.reduce((s, f) => s + f.ownership, 0);
   const companyMOIC = companyInvested > 0 ? companyValue / companyInvested : 0;
 
@@ -1125,10 +1126,14 @@ export default function CompanyPage() {
       </div>
 
       {/* ── Summary stats ── */}
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-5 gap-4 mb-6">
         <div className="border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Invested</p>
           <p className="text-xl font-medium text-gray-900">{fmtUSD(companyInvested)}</p>
+        </div>
+        <div className="border border-gray-200 rounded-xl p-4">
+          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">NAV</p>
+          <p className="text-xl font-medium text-gray-900">{fmtUSD(companyNAV)}</p>
         </div>
         <div className="border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Ownership</p>
@@ -1164,13 +1169,17 @@ export default function CompanyPage() {
                       </span>
                     )}
                   </div>
-                  <div className="grid grid-cols-4 gap-2 mb-3">
+                  <div className="grid grid-cols-5 gap-2 mb-3">
                     <div>
                       <span className="text-xs text-gray-400">Invested</span>
                       <p className="text-xs font-medium text-gray-700">{fmtUSD(f.investment)}</p>
                     </div>
                     <div>
-                      <span className="text-xs text-gray-400">Value</span>
+                      <span className="text-xs text-gray-400">NAV</span>
+                      <p className="text-xs font-medium text-gray-700">{fmtUSD(f.residualValue)}</p>
+                    </div>
+                    <div>
+                      <span className="text-xs text-gray-400">Total Value</span>
                       <p className="text-xs font-medium text-gray-700">{fmtUSD(f.value)}</p>
                     </div>
                     <div>
@@ -1212,6 +1221,12 @@ export default function CompanyPage() {
                                   <span className="text-gray-400">Invested </span>
                                   <span className="text-gray-700 font-medium">{fmtUSD(t.amount)}</span>
                                 </div>
+                                {t.residualValue > 0 && (
+                                  <div>
+                                    <span className="text-gray-400">NAV </span>
+                                    <span className="text-gray-700 font-medium">{fmtUSD(t.residualValue)}</span>
+                                  </div>
+                                )}
                                 {t.postMoneyCap > 0 && (
                                   <div>
                                     <span className="text-gray-400">Post-Money Valuation </span>
