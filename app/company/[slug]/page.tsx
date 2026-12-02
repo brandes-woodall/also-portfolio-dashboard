@@ -1159,7 +1159,7 @@ export default function CompanyPage() {
               const safe = isSafe(f.shares, f.safeCap);
 
               return (
-                <div key={f.label} className="rounded-lg p-4" style={{ background: 'rgba(250, 243, 224, 0.7)', border: '0.5px solid #D5D3CE' }}>
+                <div key={f.label} className="rounded-lg p-4" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold text-gray-700">{f.label}</span>
                     {safe && (

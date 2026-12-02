@@ -492,7 +492,7 @@ export default function Home() {
             <div
               key={company.name}
               className="rounded-xl transition-all duration-150 flex flex-col"
-              style={{ background: 'rgba(250, 243, 224, 0.7)', border: '0.5px solid #D5D3CE' }}
+              style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}
             >
               {/* Clickable area → company detail page */}
               <Link
