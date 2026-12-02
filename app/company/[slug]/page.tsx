@@ -1025,7 +1025,7 @@ export default function CompanyPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
         <p className="text-gray-400 text-lg">Company not found.</p>
-        <Link href="/" className="text-sm hover:underline" style={{ color: "#9A7B2F" }}">
+        <Link href="/" className="text-sm hover:underline" style={{ color: "#9A7B2F" }}>
           ← Back to portfolio
         </Link>
       </div>
