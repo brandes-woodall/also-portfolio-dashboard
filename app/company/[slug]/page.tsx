@@ -1260,11 +1260,7 @@ export default function CompanyPage() {
       {/* ── Founding Team ── */}
       {founders.length > 0 && (
         <div className="mb-8">
-          <h2
-            className="text-xl font-semibold text-gray-900 mb-4"
-          >
-            Founding Team
-          </h2>
+          <h3 className="text-sm font-semibold text-gray-700 mb-4">Founding Team</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {founders.map((founder, i) => (
               <div key={i} className="border border-gray-200 rounded-xl p-4 hover:border-gray-300 transition-colors">
