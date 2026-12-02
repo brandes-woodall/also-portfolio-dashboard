@@ -140,9 +140,9 @@ export const fmtUSD = (n: number) =>
 
 export const fmtUSDRoundM = (n: number) =>
   n >= 1_000_000_000
-    ? `$${(n / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`
+    ? `$${(n / 1_000_000_000).toFixed(1)}B`
     : n >= 1_000_000
-    ? `$${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`
+    ? `$${(n / 1_000_000).toFixed(1)}M`
     : n >= 1_000
     ? `$${Math.round(n / 1_000)}K`
     : `$${Math.round(n)}`;
