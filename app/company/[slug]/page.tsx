@@ -1159,7 +1159,7 @@ export default function CompanyPage() {
               const safe = isSafe(f.shares, f.safeCap);
 
               return (
-                <div key={f.label} className="rounded-lg p-4" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
+                <div key={f.label} className="rounded-xl p-4 border border-gray-200" style={{ background: 'white' }}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold text-gray-700">{f.label}</span>
                     {safe && (
@@ -1197,7 +1197,7 @@ export default function CompanyPage() {
                       {f.tranches.map((t, i) => {
                         const leads = (t.leadInvestor || '').split(',').map((s: string) => s.trim()).filter(Boolean);
                         return (
-                        <div key={i} className="bg-white rounded p-2.5 border border-gray-100">
+                        <div key={i} className="rounded-lg p-2.5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
                           <div className="flex items-center gap-4">
                             {/* Left: stage/date + invested */}
                             <div className="flex flex-col gap-1 flex-1 min-w-0">
@@ -1286,10 +1286,8 @@ export default function CompanyPage() {
       )}
 
       {/* ── Investment Materials (Box folders) ── */}
-      <div className="mb-8">
-        <h2
-          className="text-xl font-semibold text-gray-900 mb-4"
-        >
+      <div className="mb-8 rounded-xl p-5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
+        <h2 className="text-xl font-semibold mb-4" style={{ color: '#52514E' }}>
           Investment Materials
         </h2>
         <InvestmentMaterials slug={slug} />
@@ -1297,9 +1295,15 @@ export default function CompanyPage() {
 
       {/* ── Press, Emails, Media ── */}
       <div className="space-y-8">
-        <PressSection slug={slug} />
-        <EmailSection slug={slug} />
-        <MediaSection slug={slug} />
+        <div className="rounded-xl p-5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
+          <PressSection slug={slug} />
+        </div>
+        <div className="rounded-xl p-5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
+          <EmailSection slug={slug} />
+        </div>
+        <div className="rounded-xl p-5" style={{ background: 'rgba(250, 243, 224, 0.5)', border: '0.5px solid #D5D3CE' }}>
+          <MediaSection slug={slug} />
+        </div>
       </div>
     </main>
   );
