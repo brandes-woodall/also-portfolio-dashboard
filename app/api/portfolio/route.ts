@@ -569,8 +569,12 @@ export async function GET() {
       .filter((row: string[]) => row[0])
       .map((row: string[]) => {
         const colloquialName = row[0] || '';
-        const legalName = (row[7] || '').trim();
-        const legalNames = legalName ? [legalName] : [colloquialName];
+        // Legal Name column may contain comma-separated names to match multiple
+        // Track Record entries (e.g. "Before Health, Before Health [Scout '26]")
+        const legalNameRaw = (row[7] || '').trim();
+        const legalNames = legalNameRaw
+          ? legalNameRaw.split(',').map((s) => s.trim()).filter(Boolean)
+          : [colloquialName];
 
         const f1Company: Tranche[]    = [];
         const f2Company: Tranche[]    = [];
