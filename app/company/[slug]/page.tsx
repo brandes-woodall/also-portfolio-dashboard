@@ -1117,11 +1117,11 @@ export default function CompanyPage() {
             {f.label}
           </span>
         ))}
-        {company.category && (
-          <span className="text-xs px-2.5 py-0.5 rounded-full" style={{ background: "white", color: "#9A7B2F", border: "0.5px solid #D5D3CE" }}>
-            {company.category}
+        {company.category && company.category.split(',').map((cat) => cat.trim()).filter(Boolean).map((cat) => (
+          <span key={cat} className="text-xs px-2.5 py-0.5 rounded-full" style={{ background: "white", color: "#9A7B2F", border: "0.5px solid #D5D3CE" }}>
+            {cat}
           </span>
-        )}
+        ))}
       </div>
 
       {/* ── Summary stats ── */}
