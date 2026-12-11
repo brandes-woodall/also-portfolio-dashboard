@@ -199,11 +199,12 @@ export default function Home() {
         (fundFilter === 'Catalyst 0' && c.catalystInvestment > 0) ||
         (fundFilter === 'ACES 0'   && c.aces0Investment > 0)    ||
         (fundFilter === 'ACES 1'   && c.aces1Investment > 0);
-      const cat = c.category.toLowerCase();
+      // Split comma-separated categories (e.g. "Scout Fund '26, Ecosystem") and match any
+      const cats = (c.category || '').split(',').map((s: string) => s.trim().toLowerCase());
       const catOk =
         catFilter === 'All' ||
-        cat === catFilter.toLowerCase() ||
-        (catFilter.toLowerCase() === 'ecosystem' && cat.includes('scout fund'));
+        cats.some((cat) => cat === catFilter.toLowerCase()) ||
+        (catFilter.toLowerCase() === 'ecosystem' && cats.some((cat) => cat.includes('scout fund')));
       const splitNames = (csv: string) => (csv || '').split(',').map((s: string) => s.trim());
       const coinvestorOk =
         coinvestorFilter === 'All' ||
@@ -560,14 +561,15 @@ export default function Home() {
                       {f.label}
                     </span>
                   ))}
-                  {company.category && (
+                  {company.category && company.category.split(',').map((cat) => cat.trim()).filter(Boolean).map((cat) => (
                     <span
+                      key={cat}
                       className="text-xs px-2 py-0.5 rounded-full font-medium"
                       style={{ background: 'white', color: '#9A7B2F', border: '0.5px solid #D5D3CE' }}
                     >
-                      {company.category}
+                      {cat}
                     </span>
-                  )}
+                  ))}
                 </div>
 
                 {/* Company-level summary stats */}
